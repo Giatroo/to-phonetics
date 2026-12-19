@@ -73,10 +73,18 @@ test('font settings change the fonts and text, and are remembered', async ({ pag
   await page.getByLabel('IPA', { exact: true }).selectOption('doulos')
   // Fonts that lack IPA symbols are not offered for the IPA box.
   await expect(page.getByLabel('IPA', { exact: true }).locator('option', { hasText: 'Nunito' })).toHaveCount(0)
-  await page.getByLabel('Size').fill('150')
-  await page.getByLabel('Letter spacing').fill('10')
+  await page.getByLabel('Size', { exact: true }).fill('150')
+  await page.getByLabel('Letter spacing', { exact: true }).fill('10')
+  // The buttons and arrow keys step the value.
+  await page.getByRole('button', { name: 'Increase word spacing' }).click()
+  await page.getByLabel('Word spacing', { exact: true }).press('ArrowUp')
+  await expect(page.getByLabel('Word spacing', { exact: true })).toHaveValue('10')
+  // A typed value outside the range is brought back into it.
+  await page.getByLabel('Line height', { exact: true }).fill('900')
+  await page.getByLabel('Line height', { exact: true }).press('Enter')
+  await expect(page.getByLabel('Line height', { exact: true })).toHaveValue('160')
   // Doulos and Literata have one width.
-  await expect(page.getByLabel('Width')).toBeDisabled()
+  await expect(page.getByLabel('Width', { exact: true })).toBeDisabled()
   await page.keyboard.press('Escape')
 
   await expect(page.locator('body')).toHaveCSS('font-family', /Lexend/)
