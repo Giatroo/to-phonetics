@@ -59,4 +59,6 @@ export function applyTheme(id: string): void {
     root.setProperty(`--${key}`, theme[key])
   }
   root.colorScheme = theme.scheme
+  // Colours the browser bar on phones and the title bar of the installed app.
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.bg)
 }
