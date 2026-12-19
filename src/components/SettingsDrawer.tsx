@@ -3,6 +3,8 @@ import type { PhoneticOptions } from '../core/transcribe.ts'
 import type { Settings } from '../settings.ts'
 import { getTheme, THEMES } from '../themes.ts'
 import { CloseIcon } from './icons.tsx'
+import { RATES } from '../shortcuts.ts'
+import { ShortcutsSection } from './ShortcutsSection.tsx'
 import { Switch } from './Switch.tsx'
 import { VoiceSetting } from './VoiceSetting.tsx'
 
@@ -20,7 +22,6 @@ const PHONETIC_OPTIONS: { key: keyof PhoneticOptions; label: string; hint: strin
   { key: 'flapping', label: 'Flapping', hint: 'water /ˈwɔɾɚ/', accent: 'us' },
 ]
 
-const RATES = [0.75, 1, 1.25]
 
 export function SettingsDrawer({ settings, onChange, onClose }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -100,6 +101,7 @@ export function SettingsDrawer({ settings, onChange, onClose }: Props) {
         </section>
 
         <VoiceSetting settings={settings} onChange={onChange} />
+        <ShortcutsSection value={settings.shortcuts} onChange={(shortcuts) => onChange({ shortcuts })} />
       </div>
     </>
   )

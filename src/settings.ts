@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Accent, PhoneticOptions } from './core/transcribe.ts'
+import { DEFAULT_SHORTCUTS, type ShortcutSettings } from './shortcuts.ts'
 import { DEFAULT_THEME } from './themes.ts'
 
 export interface Settings {
@@ -14,6 +15,8 @@ export interface Settings {
   sentenceContext: boolean
   /** Chosen pronunciation per word, per accent */
   choices: Record<Accent, Record<string, number>>
+  /** Keyboard shortcuts: on or off, and keys the user changed */
+  shortcuts: ShortcutSettings
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -25,6 +28,7 @@ export const DEFAULT_SETTINGS: Settings = {
   phonetics: { linkingR: true, intrusiveR: false, weakForms: false, linkingMarks: false, flapping: false },
   sentenceContext: true,
   choices: { uk: {}, us: {} },
+  shortcuts: DEFAULT_SHORTCUTS,
 }
 
 const STORAGE_KEY = 'to-phonetics:settings'
@@ -38,6 +42,7 @@ function load(): Settings {
       phonetics: { ...DEFAULT_SETTINGS.phonetics, ...saved.phonetics },
       choices: { ...DEFAULT_SETTINGS.choices, ...saved.choices },
       voice: { ...DEFAULT_SETTINGS.voice, ...saved.voice },
+      shortcuts: { ...DEFAULT_SHORTCUTS, ...saved.shortcuts, bindings: { ...saved.shortcuts?.bindings } },
     }
   } catch {
     return DEFAULT_SETTINGS

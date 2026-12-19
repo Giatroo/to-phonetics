@@ -65,7 +65,7 @@ test('settings drawer slides out before unmounting and returns focus', async ({ 
   await settings.click()
   const dialog = page.getByRole('dialog', { name: 'Settings' })
   await expect(dialog).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Close settings' })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Close settings', exact: true })).toBeFocused()
   await page.keyboard.press('Escape')
   // While sliding out it is inert: gone from the accessibility tree, then from the DOM.
   await expect(dialog).toHaveCount(0)
@@ -76,7 +76,7 @@ test('settings drawer slides out before unmounting and returns focus', async ({ 
   await page.locator('.scrim').click({ position: { x: 10, y: 10 } })
   await expect(page.locator('.drawer')).toHaveCount(0)
   await settings.click()
-  await page.getByRole('button', { name: 'Close settings' }).click()
+  await page.getByRole('button', { name: 'Close settings', exact: true }).click()
   await expect(page.locator('.drawer')).toHaveCount(0)
   await expect(settings).toBeFocused()
 })

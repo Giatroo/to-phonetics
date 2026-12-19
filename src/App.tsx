@@ -2,14 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DrawerTransition } from './components/DrawerTransition.tsx'
 import { Output } from './components/Output.tsx'
 import { SettingsDrawer } from './components/SettingsDrawer.tsx'
+import { ShortcutHelp } from './components/ShortcutHelp.tsx'
 import { CopyIcon, CloseIcon, PlayIcon, SettingsIcon, StopIcon, UKFlag, USFlag } from './components/icons.tsx'
 import { transcribe, type Accent, type Result } from './core/transcribe.ts'
 import { useDictionary } from './dictionary.ts'
 import { guessPronunciations } from './fallback/espeak.ts'
 import { useSettings } from './settings.ts'
+import { nextRate, withKey } from './shortcuts.ts'
 import { speak, speechSupported, stopSpeaking, type SpeechProgress } from './speech.ts'
 import { useTagger } from './tagger.ts'
 import { applyTheme } from './themes.ts'
+import { useShortcuts } from './useShortcuts.ts'
 
 const MAX_CHARS = 5000
 const SAMPLE = 'I read the book about the weather in Bath. Either way, my tomato salad was quizzified.'
@@ -36,6 +39,8 @@ export default function App() {
   const [speaking, setSpeaking] = useState(false)
   const [progress, setProgress] = useState<SpeechProgress | null>(null)
   const [copied, setCopied] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const textRef = useRef<HTMLTextAreaElement>(null)
   const dictionary = useDictionary(settings.accent)
   const [guesses, setGuesses] = useState<Record<Accent, Record<string, string>>>({ uk: {}, us: {} })
   const accentGuesses = guesses[settings.accent]
@@ -113,6 +118,38 @@ export default function App() {
     setTimeout(() => setCopied(false), 1500)
   }
 
+  const showHelp = () => {
+    setSettingsOpen(false)
+    setHelpOpen((o) => !o)
+  }
+  const keys = useShortcuts(
+    settings.shortcuts,
+    helpOpen
+      ? { showHelp }
+      : {
+          toggleSettings: () => setSettingsOpen((o) => !o),
+          toggleAccent: () => update({ accent: settings.accent === 'uk' ? 'us' : 'uk' }),
+          playStop: () => {
+            if (speechSupported() && text.trim()) togglePlay()
+          },
+          focusInput: () => {
+            setSettingsOpen(false)
+            textRef.current?.focus()
+          },
+          blur: () => {
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+            setSettingsOpen(false)
+          },
+          copyIpa: () => {
+            if (results.length) copy().catch((error: unknown) => console.warn('Could not copy IPA', error))
+          },
+          clearText: () => editText(''),
+          toggleEnglishAbove: () => update({ showEnglish: !settings.showEnglish }),
+          cycleSpeed: () => update({ rate: nextRate(settings.rate) }),
+          showHelp,
+        },
+  )
+
   return (
     <div className="page">
       <header className="top">
@@ -120,7 +157,7 @@ export default function App() {
         <div className="top-actions">
           <div className="segmented" role="group" aria-label="Accent">
             {ACCENTS.map((a) => (
-              <button key={a.id} type="button" aria-pressed={settings.accent === a.id} onClick={() => update({ accent: a.id })}>
+              <button key={a.id} type="button" aria-pressed={settings.accent === a.id} title={withKey('Switch accent', keys.toggleAccent)} onClick={() => update({ accent: a.id })}>
                 <a.Flag />
                 {a.label}
               </button>
@@ -132,6 +169,7 @@ export default function App() {
             className="icon-button"
             aria-label="Settings"
             aria-expanded={settingsOpen}
+            title={withKey('Settings', keys.toggleSettings)}
             onClick={() => setSettingsOpen(true)}
           >
             <SettingsIcon />
@@ -144,6 +182,7 @@ export default function App() {
           <label htmlFor="text" className="panel-label">English</label>
           <textarea
             id="text"
+            ref={textRef}
             value={text}
             maxLength={MAX_CHARS}
             placeholder="Type or paste English…"
@@ -152,7 +191,7 @@ export default function App() {
           />
           <footer className="panel-foot">
             <span>{text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}</span>
-            <button type="button" className="icon-button" aria-label="Clear text" onClick={() => editText('')} disabled={!text}>
+            <button type="button" className="icon-button" aria-label="Clear text" title={withKey('Clear text', keys.clearText)} onClick={() => editText('')} disabled={!text}>
               <CloseIcon />
             </button>
           </footer>
@@ -168,17 +207,18 @@ export default function App() {
           <footer className="panel-foot panel-foot-end">
             {copied && <span role="status">Copied</span>}
             {speechSupported() && (
-              <button type="button" className="icon-button" aria-label={speaking ? 'Stop' : 'Play'} onClick={togglePlay} disabled={!text.trim()}>
+              <button type="button" className="icon-button" aria-label={speaking ? 'Stop' : 'Play'} title={withKey(speaking ? 'Stop' : 'Play', keys.playStop)} onClick={togglePlay} disabled={!text.trim()}>
                 {speaking ? <StopIcon /> : <PlayIcon />}
               </button>
             )}
-            <button type="button" className="icon-button" aria-label="Copy IPA" onClick={copy} disabled={!results.length}>
+            <button type="button" className="icon-button" aria-label="Copy IPA" title={withKey('Copy IPA', keys.copyIpa)} onClick={copy} disabled={!results.length}>
               <CopyIcon />
             </button>
           </footer>
         </section>
       </main>
 
+      {helpOpen && <ShortcutHelp bindings={keys} onClose={() => setHelpOpen(false)} />}
       <DrawerTransition open={settingsOpen}>
         <SettingsDrawer settings={settings} onChange={update} onClose={closeSettings} />
       </DrawerTransition>

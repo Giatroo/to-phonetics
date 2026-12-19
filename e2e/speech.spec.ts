@@ -67,7 +67,7 @@ test.beforeEach(async ({ page }) => {
 test('reads aloud with the most natural voice, highlighting the word being spoken', async ({ page }) => {
   await page.getByLabel('English', { exact: true }).fill('I read it. Then we left.')
   await expect(page.locator('.output')).toHaveText('aɪ riːd ɪt. ðen wiː left.')
-  await page.getByRole('button', { name: 'Play' }).click()
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
 
   expect(await fake(page, (s) => s.spoken)).toEqual([
     { text: 'I read it.', voice: 'Microsoft Sonia Online (Natural) - English (United Kingdom)' },
@@ -84,9 +84,9 @@ test('reads aloud with the most natural voice, highlighting the word being spoke
   await fake(page, (s) => s.boundary(5))
   await expect(page.locator('.is-spoken')).toHaveText('wiː')
 
-  await page.getByRole('button', { name: 'Stop' }).click()
+  await page.getByRole('button', { name: 'Stop', exact: true }).click()
   await expect(page.locator('.is-spoken, .is-spoken-sentence')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
 })
 
 test('highlights the English word too, and clears when reading ends', async ({ page }) => {
@@ -94,13 +94,13 @@ test('highlights the English word too, and clears when reading ends', async ({ p
   await page.getByRole('switch', { name: 'English words above IPA' }).click()
   await page.keyboard.press('Escape')
   await page.getByLabel('English', { exact: true }).fill('Far away')
-  await page.getByRole('button', { name: 'Play' }).click()
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
   await fake(page, (s) => s.boundary(4))
   await expect(page.locator('.pair-en.is-spoken')).toHaveText('away')
   await expect(page.locator('.pair-ipa .is-spoken')).toHaveText('əˈweɪ')
   await fake(page, (s) => s.finish())
   await expect(page.locator('.is-spoken, .is-spoken-sentence')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
 })
 
 test('a chosen voice is used and remembered', async ({ page }) => {
@@ -115,6 +115,6 @@ test('a chosen voice is used and remembered', async ({ page }) => {
   await select.selectOption({ label: 'Google UK English Female' })
   await page.reload()
   await page.getByLabel('English', { exact: true }).fill('Hello.')
-  await page.getByRole('button', { name: 'Play' }).click()
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
   expect(await fake(page, (s) => s.spoken.at(-1)?.voice)).toBe('Google UK English Female')
 })
