@@ -7,7 +7,7 @@ import { transcribe, type Accent, type Result } from './core/transcribe.ts'
 import { useDictionary } from './dictionary.ts'
 import { guessPronunciations } from './fallback/espeak.ts'
 import { useSettings } from './settings.ts'
-import { speak, speechSupported, stopSpeaking } from './speech.ts'
+import { speak, speechSupported, stopSpeaking, type SpeechProgress } from './speech.ts'
 import { applyTheme } from './themes.ts'
 
 const MAX_CHARS = 5000
@@ -33,6 +33,7 @@ export default function App() {
     settingsButton.current?.focus()
   }, [])
   const [speaking, setSpeaking] = useState(false)
+  const [progress, setProgress] = useState<SpeechProgress | null>(null)
   const [copied, setCopied] = useState(false)
   const dictionary = useDictionary(settings.accent)
   const [guesses, setGuesses] = useState<Record<Accent, Record<string, string>>>({ uk: {}, us: {} })
@@ -69,14 +70,31 @@ export default function App() {
   const choose = (key: string, choice: number) =>
     update({ choices: { ...settings.choices, [settings.accent]: { ...settings.choices[settings.accent], [key]: choice } } })
 
+  const stop = () => {
+    stopSpeaking()
+    setSpeaking(false)
+    setProgress(null)
+  }
+
   const togglePlay = () => {
-    if (speaking) {
-      stopSpeaking()
-      setSpeaking(false)
-      return
-    }
+    if (speaking) return stop()
     setSpeaking(true)
-    speak(text, settings.accent, settings.rate, () => setSpeaking(false))
+    speak(text, {
+      accent: settings.accent,
+      rate: settings.rate,
+      voiceURI: settings.voice[settings.accent],
+      onProgress: setProgress,
+      onEnd: () => {
+        setSpeaking(false)
+        setProgress(null)
+      },
+    })
+  }
+
+  // Editing the text while it is read aloud would move the highlight off the words: stop instead.
+  const editText = (value: string) => {
+    if (speaking) stop()
+    setText(value)
   }
 
   const copy = async () => {
@@ -120,11 +138,11 @@ export default function App() {
             maxLength={MAX_CHARS}
             placeholder="Type or paste English…"
             spellCheck
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => editText(e.target.value)}
           />
           <footer className="panel-foot">
             <span>{text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}</span>
-            <button type="button" className="icon-button" aria-label="Clear text" onClick={() => setText('')} disabled={!text}>
+            <button type="button" className="icon-button" aria-label="Clear text" onClick={() => editText('')} disabled={!text}>
               <CloseIcon />
             </button>
           </footer>
@@ -133,7 +151,7 @@ export default function App() {
         <section className="panel">
           <h2 className="panel-label">IPA · {settings.accent === 'uk' ? 'British' : 'American'}</h2>
           {dictionary.status === 'ready' && (
-            <Output results={results} showEnglish={settings.showEnglish} onChoose={choose} />
+            <Output results={results} showEnglish={settings.showEnglish} onChoose={choose} progress={progress} />
           )}
           {dictionary.status === 'loading' && <p className="status">Loading dictionary…</p>}
           {dictionary.status === 'error' && <p className="status" role="alert">{dictionary.message}</p>}

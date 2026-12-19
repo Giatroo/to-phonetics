@@ -4,6 +4,7 @@ import type { Settings } from '../settings.ts'
 import { getTheme, THEMES } from '../themes.ts'
 import { CloseIcon } from './icons.tsx'
 import { Switch } from './Switch.tsx'
+import { VoiceSetting } from './VoiceSetting.tsx'
 
 interface Props {
   settings: Settings
@@ -91,6 +92,8 @@ export function SettingsDrawer({ settings, onChange, onClose }: Props) {
             ))}
           </div>
         </section>
+
+        <VoiceSetting settings={settings} onChange={onChange} />
       </div>
     </>
   )
