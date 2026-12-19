@@ -7,6 +7,8 @@ export interface Settings {
   theme: string
   showEnglish: boolean
   rate: number
+  /** Read-aloud voice per accent, by voiceURI; empty picks the most natural one available. */
+  voice: Record<Accent, string>
   phonetics: PhoneticOptions
   /** Chosen pronunciation per word, per accent */
   choices: Record<Accent, Record<string, number>>
@@ -17,6 +19,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: DEFAULT_THEME,
   showEnglish: false,
   rate: 1,
+  voice: { uk: '', us: '' },
   phonetics: { linkingR: true, intrusiveR: false, weakForms: false, linkingMarks: false, flapping: false },
   choices: { uk: {}, us: {} },
 }
@@ -31,6 +34,7 @@ function load(): Settings {
       ...saved,
       phonetics: { ...DEFAULT_SETTINGS.phonetics, ...saved.phonetics },
       choices: { ...DEFAULT_SETTINGS.choices, ...saved.choices },
+      voice: { ...DEFAULT_SETTINGS.voice, ...saved.voice },
     }
   } catch {
     return DEFAULT_SETTINGS

@@ -52,6 +52,12 @@ button:disabled { cursor: default; opacity: 0.45; }
 .w-guess { color: var(--guess); border-bottom: 2px dashed var(--guess); }
 .w-missing { color: var(--muted); border-bottom: 2px dotted var(--muted); font-family: Inter, system-ui, sans-serif; font-size: 0.8em; }
 
+/* Reading aloud: the word being spoken, or faintly its sentence when the voice reports no words. */
+.is-spoken, .is-spoken-sentence { border-radius: 4px; box-shadow: 0 0 0 2px var(--hl); background: var(--hl); transition: background 120ms, box-shadow 120ms; }
+.is-spoken { --hl: color-mix(in srgb, var(--variant) 22%, transparent); }
+.is-spoken-sentence { --hl: color-mix(in srgb, var(--variant) 9%, transparent); }
+.pair-en.is-spoken, .pair-en.is-spoken-sentence { color: var(--text); }
+
 .picker { position: absolute; z-index: 5; min-width: 220px; padding: 6px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); box-shadow: 0 12px 32px rgb(0 0 0 / 0.25); }
 .picker-title { margin: 4px 8px 6px; font-size: 12px; color: var(--muted); }
 .picker-option { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; text-align: left; font-family: var(--ipa-font); font-size: 20px; }
@@ -63,6 +69,8 @@ button:disabled { cursor: default; opacity: 0.45; }
 .drawer-head { display: flex; align-items: center; justify-content: space-between; }
 .drawer h2 { margin: 0; font-size: 16px; font-weight: 600; }
 .drawer h3 { margin: 0 0 6px; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.voice-select { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: inherit; font: inherit; font-size: 14px; }
+.setting-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
 
 .themes { display: flex; flex-direction: column; gap: 4px; }
 .theme-row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; font-size: 14px; color: var(--variant); }

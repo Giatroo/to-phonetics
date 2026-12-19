@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Result, WordResult } from '../core/transcribe.ts'
+import { highlightFor, type SpeechProgress } from '../core/reading.ts'
 
 interface Props {
   results: Result[]
   showEnglish: boolean
   onChoose: (key: string, choice: number) => void
+  /** Reading-aloud position, to highlight the word being spoken. */
+  progress?: SpeechProgress | null
 }
 
 interface Picker {
@@ -23,25 +26,29 @@ const hint = (w: WordResult): string | undefined =>
       : undefined
 
 /** One word of IPA, styled by status; words with variants open the picker. */
-function Word({ word, onPick }: { word: WordResult; onPick: (w: WordResult, el: HTMLElement) => void }) {
+function Word({ word, spoken = '', onPick }: { word: WordResult; spoken?: string; onPick: (w: WordResult, el: HTMLElement) => void }) {
   if (word.status === 'missing') {
-    return <span className="w w-missing" title={hint(word)}>{word.text}</span>
+    return <span className={`w w-missing${spoken}`} title={hint(word)}>{word.text}</span>
   }
   if (word.status === 'guess') {
-    return <span className="w w-guess" title={hint(word)}>{word.ipa}</span>
+    return <span className={`w w-guess${spoken}`} title={hint(word)}>{word.ipa}</span>
   }
   if (word.variants.length > 1 && !word.weak) {
     return (
-      <button type="button" className="w w-variant" title={hint(word)} onClick={(e) => onPick(word, e.currentTarget)}>
+      <button type="button" className={`w w-variant${spoken}`} title={hint(word)} onClick={(e) => onPick(word, e.currentTarget)}>
         {word.ipa}
       </button>
     )
   }
-  return <span className="w">{word.ipa}</span>
+  return <span className={`w${spoken}`}>{word.ipa}</span>
 }
 
-export function Output({ results, showEnglish, onChoose }: Props) {
+export function Output({ results, showEnglish, onChoose, progress = null }: Props) {
   const [picker, setPicker] = useState<Picker | null>(null)
+  const highlight = useMemo(() => highlightFor(results, progress), [results, progress])
+  /** Extra class for a word being read aloud: the word itself, or its sentence when the voice reports no words. */
+  const spoken = (i: number): string =>
+    i === highlight.word ? ' is-spoken' : highlight.sentence.has(i) ? ' is-spoken-sentence' : ''
   const boxRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -75,9 +82,9 @@ export function Output({ results, showEnglish, onChoose }: Props) {
         const tail = next?.kind === 'gap' ? next.text.replace(/\s/g, '') : ''
         return (
           <span key={i} className="pair">
-            <span className="pair-en">{r.text}</span>
+            <span className={`pair-en${spoken(i)}`}>{r.text}</span>
             <span className="pair-ipa">
-              <Word word={r} onPick={openPicker} />
+              <Word word={r} spoken={spoken(i)} onPick={openPicker} />
               {tail}
             </span>
           </span>
@@ -86,7 +93,7 @@ export function Output({ results, showEnglish, onChoose }: Props) {
     </div>
   ) : (
     <p className="ipa">
-      {results.map((r, i) => (r.kind === 'gap' ? r.ipa : <Word key={i} word={r} onPick={openPicker} />))}
+      {results.map((r, i) => (r.kind === 'gap' ? r.ipa : <Word key={i} word={r} spoken={spoken(i)} onPick={openPicker} />))}
     </p>
   )
 
