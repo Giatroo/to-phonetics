@@ -41,7 +41,11 @@ function load(): Settings {
 export function useSettings(): [Settings, (change: Partial<Settings>) => void] {
   const [settings, setSettings] = useState<Settings>(load)
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
+    } catch {
+      // Storage can be unavailable (private mode, sandboxed frames); settings then last for this visit only.
+    }
   }, [settings])
   return [settings, (change) => setSettings((s) => ({ ...s, ...change }))]
 }
