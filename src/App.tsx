@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { DrawerTransition } from './components/DrawerTransition.tsx'
 import { Output } from './components/Output.tsx'
 import { SettingsDrawer } from './components/SettingsDrawer.tsx'
 import { CopyIcon, CloseIcon, PlayIcon, SettingsIcon, StopIcon } from './components/icons.tsx'
@@ -25,6 +26,12 @@ export default function App() {
   const [settings, update] = useSettings()
   const [text, setText] = useState(SAMPLE)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const settingsButton = useRef<HTMLButtonElement>(null)
+  // Stable, so the drawer's focus effect doesn't rerun on every render.
+  const closeSettings = useCallback(() => {
+    setSettingsOpen(false)
+    settingsButton.current?.focus()
+  }, [])
   const [speaking, setSpeaking] = useState(false)
   const [copied, setCopied] = useState(false)
   const dictionary = useDictionary(settings.accent)
@@ -92,6 +99,7 @@ export default function App() {
           </div>
           <button
             type="button"
+            ref={settingsButton}
             className="icon-button"
             aria-label="Settings"
             aria-expanded={settingsOpen}
@@ -142,7 +150,9 @@ export default function App() {
         </section>
       </main>
 
-      {settingsOpen && <SettingsDrawer settings={settings} onChange={update} onClose={() => setSettingsOpen(false)} />}
+      <DrawerTransition open={settingsOpen}>
+        <SettingsDrawer settings={settings} onChange={update} onClose={closeSettings} />
+      </DrawerTransition>
     </div>
   )
 }
