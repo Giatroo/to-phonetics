@@ -9,6 +9,8 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     // Set CHROME_PATH to use an installed Chrome instead of Playwright's own browser.
     launchOptions: process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {},
+    // The offline service worker would cache between reloads; e2e/install.spec.ts turns it back on.
+    serviceWorkers: 'block',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
