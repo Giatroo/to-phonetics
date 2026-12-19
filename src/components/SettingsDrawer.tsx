@@ -73,6 +73,12 @@ export function SettingsDrawer({ settings, onChange, onClose }: Props) {
 
         <section>
           <h3>Connected speech</h3>
+          <Switch
+            label="Use sentence context"
+            hint="I read it yesterday /red/, the object /ˈɒbdʒekt/"
+            checked={settings.sentenceContext}
+            onChange={(v) => onChange({ sentenceContext: v })}
+          />
           {PHONETIC_OPTIONS.map((o) => (
             <Switch
               key={o.key}

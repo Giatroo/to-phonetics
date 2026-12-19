@@ -8,6 +8,8 @@ export interface Settings {
   showEnglish: boolean
   rate: number
   phonetics: PhoneticOptions
+  /** Let the sentence pick the pronunciation of words like read, object, live. */
+  sentenceContext: boolean
   /** Chosen pronunciation per word, per accent */
   choices: Record<Accent, Record<string, number>>
 }
@@ -18,6 +20,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showEnglish: false,
   rate: 1,
   phonetics: { linkingR: true, intrusiveR: false, weakForms: false, linkingMarks: false, flapping: false },
+  sentenceContext: true,
   choices: { uk: {}, us: {} },
 }
 

@@ -1,3 +1,4 @@
+import { resolveVariants, type Tagger } from './context.ts'
 import { tokenise } from './tokenise.ts'
 
 export type Accent = 'uk' | 'us'
@@ -40,6 +41,8 @@ export interface WordResult {
   status: WordStatus
   /** True when a weak form replaced the dictionary pronunciation. */
   weak?: boolean
+  /** True when the sentence settled which of several dictionary pronunciations to use (variants then holds only that one). */
+  fromContext?: boolean
 }
 
 export interface GapResult {
@@ -52,6 +55,12 @@ export type Result = WordResult | GapResult
 
 /** Chosen variant per word key, set when the user picks one. */
 export type Choices = Readonly<Record<string, number>>
+
+/** Sentence context for words with several pronunciations (read, object, live). */
+export interface ContextOptions {
+  /** A part-of-speech tagger; without one only rules on nearby function words apply. */
+  tagger?: Tagger
+}
 
 const VOWEL_CHARS = new Set('iɪeɛæaʌɑɒɔoʊuɜəɝɚ')
 const STRESS = /[ˈˌ]/g
@@ -121,6 +130,42 @@ const FLAP = /(?<=[iɪeɛæaʌɑɒɔoʊuəɝɚr])t(?=[iɪeɛæaʌɑɒɔoʊuəɝ�
 /** Is the gap between two words only spaces (no punctuation or line break)? */
 const isJoiningGap = (gap: GapResult | undefined): boolean => gap !== undefined && /^[ \t]+$/.test(gap.text)
 
+/** Narrow heteronyms to the pronunciation their sentence calls for, unless the user chose one. */
+function applyContext(text: string, results: Result[], choices: Choices, tagger: Tagger | undefined): void {
+  const entries: { word: WordResult; start: number; sentenceStart: boolean }[] = []
+  let offset = 0
+  let sentenceStart = true
+  for (const r of results) {
+    if (r.kind === 'gap') {
+      if (/[.!?;\n]/.test(r.text)) sentenceStart = true
+    } else {
+      entries.push({ word: r, start: offset, sentenceStart })
+      sentenceStart = false
+    }
+    offset += r.text.length
+  }
+  const picks = resolveVariants(
+    text,
+    entries.map(({ word, start, sentenceStart }) => ({
+      key: word.key,
+      text: word.text,
+      // Words the user has chosen for are left alone.
+      variants: word.status === 'found' && choices[word.key] === undefined ? word.variants : [],
+      start,
+      sentenceStart,
+    })),
+    tagger,
+  )
+  picks.forEach((pick, i) => {
+    if (pick === undefined) return
+    const word = entries[i].word
+    word.ipa = word.variants[pick]
+    word.variants = [word.ipa]
+    word.choice = 0
+    word.fromContext = true
+  })
+}
+
 export function transcribe(
   text: string,
   dict: Dictionary,
@@ -129,6 +174,8 @@ export function transcribe(
   choices: Choices = {},
   /** Machine guesses for words missing from the dictionary, by key. */
   guesses: Readonly<Record<string, string>> = {},
+  /** Let the sentence pick among a word's pronunciations; off when undefined. */
+  context?: ContextOptions,
 ): Result[] {
   const results: Result[] = tokenise(text).map((token) => {
     if (token.kind === 'gap') return { kind: 'gap', text: token.text, ipa: token.text }
@@ -143,6 +190,8 @@ export function transcribe(
 
   // Neighbouring words, with the gap between them when it is only spaces.
   const words = results.filter((r): r is WordResult => r.kind === 'word')
+
+  if (context) applyContext(text, results, choices, context.tagger)
   const nextWord = (w: WordResult): { next: WordResult; gap: GapResult } | undefined => {
     const i = results.indexOf(w)
     const gap = results[i + 1]
