@@ -13,7 +13,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { renderIpa, type Phoneme } from '../src/core/phonemes.ts'
 import { arpabetToPhonemes } from './lib/arpabet.ts'
-import { parseUkIpa } from './lib/ipa-uk.ts'
+import { parseUkIpa } from '../src/core/ipa-uk.ts'
 
 const ROOT = join(import.meta.dirname, '..')
 const SOURCE_DIR = join(ROOT, 'data', 'sources')

@@ -1,11 +1,82 @@
 :root {
-  font-family: system-ui, sans-serif;
+  --bg: #1e1e2e;
+  --surface: #181825;
+  --text: #cdd6f4;
+  --muted: #a6adc8;
+  --rule: #45475a;
+  --variant: #89b4fa;
+  --guess: #fab387;
+  --ipa-font: 'Charis SIL', 'Doulos SIL', 'Gentium Plus', 'Noto Serif', serif;
+  font-family: Inter, system-ui, sans-serif;
   line-height: 1.5;
-  color-scheme: light dark;
+  background: var(--bg);
+  color: var(--text);
 }
 
-body {
-  margin: 0 auto;
-  max-width: 48rem;
-  padding: 2rem 1rem;
-}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.45; }
+:focus-visible { outline: 2px solid var(--variant); outline-offset: 2px; }
+
+.page { max-width: 1180px; margin: 0 auto; padding: 32px 24px; display: flex; flex-direction: column; gap: 24px; min-height: 100vh; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.wordmark { margin: 0; font-family: var(--ipa-font); font-size: 20px; font-weight: 700; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+
+.segmented { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--rule); border-radius: 10px; }
+.segmented button { height: 36px; padding: 0 14px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 14px; }
+.segmented button[aria-pressed='true'] { background: var(--rule); color: var(--text); font-weight: 600; }
+
+.icon-button { width: 44px; height: 44px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 10px; background: transparent; color: var(--muted); }
+.icon-button:hover:not(:disabled) { color: var(--text); background: color-mix(in srgb, var(--rule) 45%, transparent); }
+
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 16px; flex: 1; align-items: stretch; }
+.panel { display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 12px; min-height: 420px; }
+.panel-label { margin: 0; padding: 14px 18px 0; font-size: 12px; font-weight: 400; color: var(--muted); }
+.panel textarea { flex: 1; min-height: 320px; padding: 8px 18px; border: 0; outline: none; resize: none; background: transparent; color: var(--text); font: inherit; font-size: 19px; line-height: 1.65; }
+.panel textarea::placeholder { color: var(--muted); }
+.panel-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 6px 8px 6px 18px; font-size: 12px; color: var(--muted); }
+.panel-foot-end { justify-content: flex-end; }
+.status { flex: 1; margin: 0; padding: 8px 18px; color: var(--muted); }
+
+.output { position: relative; flex: 1; }
+.ipa { margin: 0; padding: 8px 18px; font-family: var(--ipa-font); font-size: 25px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ipa-interlinear { display: flex; flex-wrap: wrap; align-content: flex-start; column-gap: 14px; row-gap: 12px; white-space: normal; line-height: 1.5; }
+.line-break { flex-basis: 100%; height: 0; }
+.pair { display: flex; flex-direction: column; }
+.pair-en { font-family: Inter, system-ui, sans-serif; font-size: 12px; line-height: 1.4; color: var(--muted); }
+
+.w-variant { padding: 0; border: 0; background: none; font: inherit; color: var(--variant); border-bottom: 2px solid var(--variant); line-height: 1.2; }
+.w-guess { color: var(--guess); border-bottom: 2px dashed var(--guess); }
+.w-missing { color: var(--muted); border-bottom: 2px dotted var(--muted); font-family: Inter, system-ui, sans-serif; font-size: 0.8em; }
+
+.picker { position: absolute; z-index: 5; min-width: 220px; padding: 6px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); box-shadow: 0 12px 32px rgb(0 0 0 / 0.25); }
+.picker-title { margin: 4px 8px 6px; font-size: 12px; color: var(--muted); }
+.picker-option { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; text-align: left; font-family: var(--ipa-font); font-size: 20px; }
+.picker-option[aria-pressed='true'] { background: color-mix(in srgb, var(--variant) 18%, transparent); }
+.picker-option:hover { background: color-mix(in srgb, var(--rule) 50%, transparent); }
+
+.scrim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.25); }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(360px, 100vw); overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 24px; background: var(--surface); border-left: 1px solid var(--rule); box-shadow: -12px 0 32px rgb(0 0 0 / 0.18); }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; }
+.drawer h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.drawer h3 { margin: 0 0 6px; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+
+.themes { display: flex; flex-direction: column; gap: 4px; }
+.theme-row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; font-size: 14px; color: var(--variant); }
+.theme-row[aria-pressed='true'] { border-color: var(--rule); background: var(--bg); }
+.theme-name { flex: 1; text-align: left; color: var(--text); }
+.theme-chip { display: flex; align-items: center; gap: 4px; height: 22px; padding: 0 6px; border-radius: 6px; box-shadow: 0 0 0 1px var(--rule); }
+.theme-chip span { width: 8px; height: 8px; border-radius: 999px; }
+
+.switch-row { display: flex; align-items: center; gap: 12px; min-height: 52px; cursor: pointer; }
+.switch-label { flex: 1; display: flex; flex-direction: column; font-size: 14px; }
+.switch-hint { font-family: var(--ipa-font); font-size: 14px; color: var(--muted); }
+.switch { position: relative; flex-shrink: 0; width: 44px; height: 26px; padding: 0; border: 0; border-radius: 999px; background: var(--rule); }
+.switch-knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 999px; background: var(--muted); transition: left 0.15s; }
+.switch[aria-checked='true'] { background: var(--variant); }
+.switch[aria-checked='true'] .switch-knob { left: 21px; background: var(--bg); }
+
+@media (prefers-reduced-motion: reduce) { .switch-knob { transition: none; } }

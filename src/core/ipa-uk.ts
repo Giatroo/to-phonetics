@@ -1,4 +1,4 @@
-import { CONSONANTS, VOWELS, isVowel, type Phoneme, type Stress } from '../../src/core/phonemes.ts'
+import { CONSONANTS, VOWELS, isVowel, type Phoneme, type Stress } from './phonemes.ts'
 
 /**
  * Parse a British IPA transcription from one of our sources into phonemes in
@@ -17,6 +17,8 @@ const RENAME: Record<string, string> = {
   'ɛ': 'e', 'ɛə': 'eə', 'ɛː': 'eə', 'ɹ': 'r', 'g': 'ɡ', 't͡ʃ': 'tʃ', 'd͡ʒ': 'dʒ',
   // Long vowels some entries write without the length mark
   'ɔ': 'ɔː', 'ɑ': 'ɑː', 'ɜ': 'ɜː',
+  // eSpeak NG extras: reduced i (roses) and the flap, shown in citation form
+  'ᵻ': 'ɪ', 'ɾ': 't',
 }
 
 /** American-only symbols: a British entry using one is rejected. */
@@ -27,7 +29,7 @@ const SOURCE_SYMBOLS = [...new Set([...VOWELS, ...CONSONANTS, ...Object.keys(REN
   .sort((a, b) => b.length - a.length)
 
 export function parseUkIpa(ipa: string, options: UkParseOptions): Phoneme[] {
-  const text = ipa.replace(/[/\s.]/g, '')
+  const text = ipa.replace(/[/\s.]|\u200d|\u0361/g, '')
   const phonemes: Phoneme[] = []
   let pending: Stress = 0
   let i = 0

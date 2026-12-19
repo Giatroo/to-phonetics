@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { renderIpa } from '../src/core/phonemes.ts'
-import { parseUkIpa } from '../scripts/lib/ipa-uk.ts'
+import { parseUkIpa } from '../src/core/ipa-uk.ts'
 
 const britfone = (ipa: string) => renderIpa(parseUkIpa(ipa, { unstressedAshIsSchwa: false }))
 const ipaDict = (ipa: string) => renderIpa(parseUkIpa(ipa, { unstressedAshIsSchwa: true }))

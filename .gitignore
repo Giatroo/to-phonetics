@@ -26,3 +26,7 @@ dist-ssr
 # Generated dictionary data and downloaded sources
 data/sources
 public/dict
+
+# Playwright
+test-results
+playwright-report

@@ -16,5 +16,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["scripts", "tests", "src/core"]
+  "include": ["scripts", "tests", "e2e", "src/core", "src/fallback", "src/espeak-ng.d.ts", "playwright.config.ts"]
 }

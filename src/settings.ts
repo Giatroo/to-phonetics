@@ -1,0 +1,47 @@
+import { useEffect, useState } from 'react'
+import type { Accent, PhoneticOptions } from './core/transcribe.ts'
+import { DEFAULT_THEME } from './themes.ts'
+
+export interface Settings {
+  accent: Accent
+  theme: string
+  showEnglish: boolean
+  rate: number
+  phonetics: PhoneticOptions
+  /** Chosen pronunciation per word, per accent */
+  choices: Record<Accent, Record<string, number>>
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  accent: 'uk',
+  theme: DEFAULT_THEME,
+  showEnglish: false,
+  rate: 1,
+  phonetics: { linkingR: true, intrusiveR: false, weakForms: false, linkingMarks: false, flapping: false },
+  choices: { uk: {}, us: {} },
+}
+
+const STORAGE_KEY = 'to-phonetics:settings'
+
+function load(): Settings {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<Settings>
+    return {
+      ...DEFAULT_SETTINGS,
+      ...saved,
+      phonetics: { ...DEFAULT_SETTINGS.phonetics, ...saved.phonetics },
+      choices: { ...DEFAULT_SETTINGS.choices, ...saved.choices },
+    }
+  } catch {
+    return DEFAULT_SETTINGS
+  }
+}
+
+/** Settings kept in localStorage, so they survive a reload. */
+export function useSettings(): [Settings, (change: Partial<Settings>) => void] {
+  const [settings, setSettings] = useState<Settings>(load)
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
+  }, [settings])
+  return [settings, (change) => setSettings((s) => ({ ...s, ...change }))]
+}

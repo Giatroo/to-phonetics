@@ -4,7 +4,12 @@ A minimalist English-to-IPA transcriber for British (traditional RP notation)
 and American (General American) pronunciation. Everything runs in the browser:
 no server, no API keys, works offline once loaded.
 
-Status: dictionary pipeline done; transcriber UI in progress.
+Features: British/American switch, words with several pronunciations you can
+pick from, computer guesses for words not in the dictionary (eSpeak NG, loaded
+only when needed), read aloud with the browser's voices, copy IPA, six colour
+themes, English words above the IPA, and switchable connected speech (linking
+and intrusive r, weak forms, linking marks, flapping). Settings are kept in the
+browser.
 
 ## Commands
 
@@ -13,6 +18,7 @@ Status: dictionary pipeline done; transcriber UI in progress.
 | `npm install` | Install dependencies (Node 22 or later) |
 | `npm run build:dict` | Build `public/dict/uk.json` and `us.json` from the sources (cached in `data/sources/`; add `-- --fresh` to download again) |
 | `npm test` | Unit tests, plus checks on the built dictionaries |
+| `npm run test:e2e` | Browser tests with Playwright, including an axe accessibility check (set `CHROME_PATH` to use an installed Chrome) |
 | `npm run dev` | Start the dev server |
 | `npm run build` | Type check and build the static site into `dist/` |
 
@@ -28,6 +34,12 @@ British output uses traditional (Gimson) symbols: /e/, /eə/, /r/, /əʊ/.
 American output is broad General American without length marks: /ɛ/, /ɝ/, /ɚ/, /oʊ/.
 Stress marks are placed at the start of the stressed syllable; one-syllable
 words have none, and secondary stress is shown only before the primary.
+
+## Unknown words
+
+Words missing from both dictionaries are sent to [eSpeak NG](https://github.com/espeak-ng/espeak-ng)
+(via the `espeak-ng` WebAssembly package, GPL-3.0) and shown as a dashed guess.
+The engine is about 18 MB and is downloaded the first time it is needed.
 
 ## Licence
 
