@@ -39,3 +39,33 @@ export const CheckIcon = () => (
     <path d="M5 12l5 5L20 7" />
   </svg>
 )
+
+/* Flags: inline SVG (no emoji: Windows doesn't render flag emoji; no remote images). */
+
+export const UKFlag = () => (
+  <svg className="flag" width="18" height="12" viewBox="0 0 60 30" preserveAspectRatio="none" aria-hidden="true">
+    <clipPath id="flag-uk-t">
+      <path d="M30 15h30v15zv15H0zH0V0zV0h30z" />
+    </clipPath>
+    <rect width="60" height="30" fill="#012169" />
+    <path d="M0 0l60 30M60 0L0 30" stroke="#fff" strokeWidth="6" />
+    <path d="M0 0l60 30M60 0L0 30" clipPath="url(#flag-uk-t)" stroke="#C8102E" strokeWidth="4" />
+    <path d="M30 0v30M0 15h60" stroke="#fff" strokeWidth="10" />
+    <path d="M30 0v30M0 15h60" stroke="#C8102E" strokeWidth="6" />
+  </svg>
+)
+
+const US_STARS = Array.from({ length: 4 }, (_, r) =>
+  Array.from({ length: r % 2 ? 4 : 5 }, (_, c) => [1 + c * 1.6 + (r % 2 ? 0.8 : 0), 1 + r * 1.65]),
+).flat()
+
+export const USFlag = () => (
+  <svg className="flag" width="18" height="12" viewBox="0 0 19 13" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="19" height="13" fill="#B22234" />
+    <path d="M0 1.5h19M0 3.5h19M0 5.5h19M0 7.5h19M0 9.5h19M0 11.5h19" stroke="#fff" strokeWidth="1" />
+    <rect width="7.6" height="7" fill="#3C3B6E" />
+    {US_STARS.map(([x, y]) => (
+      <circle key={`${x}-${y}`} cx={x} cy={y} r="0.38" fill="#fff" />
+    ))}
+  </svg>
+)
