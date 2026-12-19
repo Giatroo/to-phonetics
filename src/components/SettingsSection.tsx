@@ -8,14 +8,20 @@ interface Props {
   children: ReactNode
 }
 
-/** A settings section that folds away under its heading. Uses details/summary, so it works with the keyboard and screen readers as is. */
+/**
+ * A settings section that folds away under its heading. Built on details/summary,
+ * so it works with the keyboard and screen readers as is; the summary's click is
+ * handled here so the saved setting, not the browser, decides whether it is open.
+ */
 export function SettingsSection({ id, title, folded, onToggle, children }: Props) {
   return (
-    <details className="settings-section" open={!folded} onToggle={(e) => {
-      const nowFolded = !e.currentTarget.open
-      if (nowFolded !== folded) onToggle(id, nowFolded)
-    }}>
-      <summary>
+    <details className="settings-section" open={!folded}>
+      <summary
+        onClick={(e) => {
+          e.preventDefault()
+          onToggle(id, !folded)
+        }}
+      >
         <h3>{title}</h3>
       </summary>
       <div className="settings-section-body">{children}</div>

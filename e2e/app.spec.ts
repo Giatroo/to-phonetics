@@ -133,6 +133,7 @@ test('settings: accent at the top, sections in order, folding is remembered', as
 
   await drawer.locator('summary', { hasText: 'Fonts' }).click()
   await expect(drawer.getByLabel('Interface', { exact: true })).toBeHidden()
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('to-phonetics:settings'))).toContain('"folded":["fonts"]')
   await page.reload()
   await page.getByRole('button', { name: 'Settings' }).click()
   await expect(page.getByLabel('Interface', { exact: true })).toBeHidden()
