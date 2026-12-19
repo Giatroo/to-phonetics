@@ -45,7 +45,7 @@ export const THEMES: readonly Theme[] = [
   { id: 'kanagawa', name: 'Kanagawa', scheme: 'dark', bg: '#1F1F28', surface: '#16161D', text: '#DCD7BA', muted: '#C8C093', rule: '#363646', variant: '#7E9CD8', guess: '#FFA066' },
 ]
 
-export const DEFAULT_THEME = 'mocha'
+export const DEFAULT_THEME = 'paper'
 
 /** The theme with this id, or the default one when the id is unknown (e.g. a theme that was removed). */
 export function getTheme(id: string): Theme {

@@ -1,8 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PhoneticOptions } from '../core/transcribe.ts'
-import type { Settings } from '../settings.ts'
+import { DEFAULT_SETTINGS, type Settings } from '../settings.ts'
+import { speechSupported } from '../speech.ts'
+import { AccentToggle } from './AccentToggle.tsx'
+import { ConfirmDialog } from './ConfirmDialog.tsx'
+import { SettingsSection } from './SettingsSection.tsx'
 import { CloseIcon } from './icons.tsx'
 import { ThemePicker } from './ThemePicker.tsx'
+import { FontSettings } from './FontSettings.tsx'
 import { SpeedSlider } from './SpeedSlider.tsx'
 import { ShortcutsSection } from './ShortcutsSection.tsx'
 import { Switch } from './Switch.tsx'
@@ -25,6 +30,8 @@ const PHONETIC_OPTIONS: { key: keyof PhoneticOptions; label: string; hint: strin
 
 export function SettingsDrawer({ settings, onChange, onClose }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null)
+  const resetRef = useRef<HTMLButtonElement>(null)
+  const [confirming, setConfirming] = useState(false)
   useEffect(() => {
     closeRef.current?.focus()
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -34,6 +41,14 @@ export function SettingsDrawer({ settings, onChange, onClose }: Props) {
 
   const setPhonetic = (key: keyof PhoneticOptions, value: boolean) =>
     onChange({ phonetics: { ...settings.phonetics, [key]: value } })
+
+  const fold = (id: string, folded: boolean) =>
+    onChange({ folded: folded ? [...settings.folded, id] : settings.folded.filter((f) => f !== id) })
+  const section = (id: string, title: string, children: React.ReactNode) => (
+    <SettingsSection id={id} title={title} folded={settings.folded.includes(id)} onToggle={fold}>
+      {children}
+    </SettingsSection>
+  )
 
   return (
     <>
@@ -46,43 +61,58 @@ export function SettingsDrawer({ settings, onChange, onClose }: Props) {
           </button>
         </div>
 
-        <section>
-          <h3>Theme</h3>
-          <ThemePicker value={settings.theme} onChange={(theme) => onChange({ theme })} />
-        </section>
+        <AccentToggle className="drawer-accent" value={settings.accent} onChange={(accent) => onChange({ accent })} />
 
-        <section>
-          <h3>Display</h3>
+        {section('display', 'Display', (
           <Switch label="English words above IPA" checked={settings.showEnglish} onChange={(v) => onChange({ showEnglish: v })} />
-        </section>
+        ))}
 
-        <section>
-          <h3>Connected speech</h3>
-          <Switch
-            label="Use sentence context"
-            hint="I read it yesterday /red/, the object /ˈɒbdʒekt/"
-            checked={settings.sentenceContext}
-            onChange={(v) => onChange({ sentenceContext: v })}
-          />
-          {PHONETIC_OPTIONS.map((o) => (
+        {section('connected-speech', 'Connected speech', (
+          <>
             <Switch
-              key={o.key}
-              label={o.label + (o.accent ? (o.accent === 'uk' ? ' (British)' : ' (American)') : '')}
-              hint={o.hint}
-              checked={settings.phonetics[o.key]}
-              onChange={(v) => setPhonetic(o.key, v)}
+              label="Use sentence context"
+              hint="I read it yesterday /red/, the object /ˈɒbdʒekt/"
+              checked={settings.sentenceContext}
+              onChange={(v) => onChange({ sentenceContext: v })}
             />
-          ))}
-        </section>
+            {PHONETIC_OPTIONS.filter((o) => !o.accent || o.accent === settings.accent).map((o) => (
+              <Switch key={o.key} label={o.label} hint={o.hint} checked={settings.phonetics[o.key]} onChange={(v) => setPhonetic(o.key, v)} />
+            ))}
+          </>
+        ))}
 
-        <section>
-          <h3>Reading speed</h3>
-          <SpeedSlider rate={settings.rate} onChange={(rate) => onChange({ rate })} />
-        </section>
+        {section('reading-speed', 'Reading speed', <SpeedSlider rate={settings.rate} onChange={(rate) => onChange({ rate })} />)}
 
-        <VoiceSetting settings={settings} onChange={onChange} />
-        <ShortcutsSection value={settings.shortcuts} onChange={(shortcuts) => onChange({ shortcuts })} />
+        {speechSupported() && section('voice', 'Voice', <VoiceSetting settings={settings} onChange={onChange} />)}
+
+        {section('theme', 'Theme', <ThemePicker value={settings.theme} onChange={(theme) => onChange({ theme })} />)}
+
+        {section('fonts', 'Fonts', <FontSettings value={settings.fonts} onChange={(fonts) => onChange({ fonts })} />)}
+
+        {section('shortcuts', 'Keyboard shortcuts', <ShortcutsSection value={settings.shortcuts} onChange={(shortcuts) => onChange({ shortcuts })} />)}
+
+        <div className="drawer-foot">
+          <button ref={resetRef} type="button" className="text-button danger-button" onClick={() => setConfirming(true)}>
+            Reset all settings
+          </button>
+        </div>
       </div>
+      {confirming && (
+        <ConfirmDialog
+          title="Reset all settings?"
+          message="Accent, display, connected speech, reading speed, voice, theme, fonts, shortcuts and the pronunciations you picked all go back to their defaults. Your text stays."
+          confirmLabel="Reset everything"
+          onConfirm={() => {
+            onChange(DEFAULT_SETTINGS)
+            setConfirming(false)
+            closeRef.current?.focus()
+          }}
+          onCancel={() => {
+            setConfirming(false)
+            resetRef.current?.focus()
+          }}
+        />
+      )}
     </>
   )
 }

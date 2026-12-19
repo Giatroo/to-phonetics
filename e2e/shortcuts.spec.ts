@@ -5,10 +5,10 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
-  await expect(page.locator('.output')).not.toBeEmpty()
+  await expect(page.getByLabel('English', { exact: true })).toBeVisible()
 })
 
-const american = (page: Page) => page.getByRole('button', { name: 'American' })
+const american = (page: Page) => page.locator('header').getByRole('button', { name: 'American', exact: true })
 const textBox = (page: Page) => page.getByLabel('English', { exact: true })
 const settings = (page: Page) => page.getByRole('dialog', { name: 'Settings' })
 
@@ -73,7 +73,7 @@ test('a shortcut can be changed, swapped, and is remembered', async ({ page }) =
   await expect(american(page)).toHaveAttribute('aria-pressed', 'true')
 
   await page.reload()
-  await expect(page.locator('.output')).not.toBeEmpty()
+  await expect(page.getByLabel('English', { exact: true })).toBeVisible()
   await page.keyboard.press('u')
   await expect(american(page)).toHaveAttribute('aria-pressed', 'false')
   await expect(american(page)).toHaveAttribute('title', 'Switch accent (U)')
@@ -92,7 +92,7 @@ test('a shortcut can be changed, swapped, and is remembered', async ({ page }) =
   await page.getByRole('button', { name: 'Change key for Clear text' }).click()
   await page.keyboard.press('Escape')
   await expect(settings(page)).toBeVisible()
-  await page.getByRole('button', { name: 'Reset to defaults' }).click()
+  await page.getByRole('button', { name: 'Reset shortcuts' }).click()
   await page.keyboard.press('Escape')
   await page.keyboard.press(',')
   await expect(settings(page)).toBeVisible()

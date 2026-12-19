@@ -13,13 +13,11 @@ export function VoiceSetting({ settings, onChange }: Props) {
   const accent = settings.accent
   const chosen = voices.some((v) => v.voiceURI === settings.voice[accent]) ? settings.voice[accent] : ''
   return (
-    <section>
-      <h3>
-        <label htmlFor="voice-select">Voice ({accent === 'uk' ? 'British' : 'American'})</label>
-      </h3>
+    <>
       <select
         id="voice-select"
         className="voice-select"
+        aria-label={`Voice (${accent === 'uk' ? 'British' : 'American'})`}
         value={chosen}
         onChange={(e) => onChange({ voice: { ...settings.voice, [accent]: e.target.value } })}
       >
@@ -31,6 +29,6 @@ export function VoiceSetting({ settings, onChange }: Props) {
         ))}
       </select>
       {voices.length === 0 && <p className="setting-note">This browser has no {accent === 'uk' ? 'British' : 'American'} voices.</p>}
-    </section>
+    </>
   )
 }

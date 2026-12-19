@@ -1,15 +1,25 @@
 :root {
-  --bg: #1e1e2e;
-  --surface: #181825;
-  --text: #cdd6f4;
-  --muted: #a6adc8;
-  --rule: #45475a;
-  --variant: #89b4fa;
-  --guess: #fab387;
+  /* Paper, the default theme, until applyTheme sets the chosen one */
+  --bg: #fafaf8;
+  --surface: #ffffff;
+  --text: #1a1a1a;
+  --muted: #66665f;
+  --rule: #dddbd4;
+  --variant: #1f4fc7;
+  --guess: #b45309;
   /* Panels sit a few percent towards the text colour, so every theme gets a gentle contrast. */
   --panel: color-mix(in srgb, var(--bg) 95%, var(--text));
-  --ipa-font: 'Charis SIL', 'Doulos SIL', 'Gentium Plus', 'Noto Serif', serif;
-  font-family: Inter, system-ui, sans-serif;
+  /* Fonts and text settings; applyFonts sets the chosen ones (see src/fonts.ts). */
+  --ui-font: 'Lexend Variable', system-ui, sans-serif;
+  --text-font: 'Nunito Variable', system-ui, sans-serif;
+  --ipa-font: 'Inter Variable', 'Noto Sans Variable', 'Doulos SIL', sans-serif;
+  --text-size: 19px;
+  --ipa-size: 25px;
+  --line-spacing: 1.7;
+  --letter-spacing: 0px;
+  --word-spacing: 0px;
+  --font-width: 100%;
+  font-family: var(--ui-font);
   line-height: 1.5;
   background: var(--bg);
   color: var(--text);
@@ -24,7 +34,8 @@ button:disabled { cursor: default; opacity: 0.45; }
 .page { max-width: 1180px; margin: 0 auto; padding: 32px 24px; display: flex; flex-direction: column; gap: 24px; min-height: 100vh; }
 
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.wordmark { margin: 0; font-family: var(--ipa-font); font-size: 20px; font-weight: 700; }
+.wordmark { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--ipa-font); font-size: 20px; font-weight: 700; }
+.logo { display: block; flex: none; width: 30px; height: 30px; }
 .top-actions { display: flex; align-items: center; gap: 8px; }
 
 .segmented { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--rule); border-radius: 10px; }
@@ -40,7 +51,9 @@ button:disabled { cursor: default; opacity: 0.45; }
 .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 16px; align-items: stretch; }
 .panel { display: flex; flex-direction: column; height: 50vh; min-height: 300px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); }
 .panel-label { margin: 0; padding: 14px 18px 0; font-size: 12px; font-weight: 400; color: var(--muted); }
-.panel textarea { flex: 1; min-height: 0; padding: 8px 18px; border: 0; outline: none; resize: none; background: transparent; color: var(--text); font: inherit; font-size: 19px; line-height: 1.65; }
+.panel textarea { flex: 1; min-height: 0; padding: 8px 18px; border: 0; outline: none; resize: none; background: transparent; color: var(--text); font: inherit; font-family: var(--text-font); font-size: var(--text-size); line-height: var(--line-spacing); }
+/* The text settings shape both boxes. */
+.panel textarea, .ipa { letter-spacing: var(--letter-spacing); word-spacing: var(--word-spacing); font-stretch: var(--font-width); }
 .panel textarea::placeholder { color: var(--muted); }
 .panel-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 6px 8px 6px 18px; font-size: 12px; color: var(--muted); }
 .text-link { padding: 4px 2px; border: 0; background: none; font: inherit; color: var(--variant); text-decoration: underline; cursor: pointer; }
@@ -49,15 +62,15 @@ button:disabled { cursor: default; opacity: 0.45; }
 
 .output { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .output > .ipa { flex: 1; min-height: 0; overflow-y: auto; }
-.ipa { margin: 0; padding: 8px 18px; font-family: var(--ipa-font); font-size: 25px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
-.ipa-interlinear { display: flex; flex-wrap: wrap; align-content: flex-start; column-gap: 14px; row-gap: 12px; white-space: normal; line-height: 1.5; }
+.ipa { margin: 0; padding: 8px 18px; font-family: var(--ipa-font); font-size: var(--ipa-size); line-height: var(--line-spacing); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ipa-interlinear { display: flex; flex-wrap: wrap; align-content: flex-start; column-gap: calc(0.56em + var(--word-spacing)); row-gap: max(4px, calc((var(--line-spacing) - 1.2) * 0.96em)); white-space: normal; line-height: 1.5; }
 .line-break { flex-basis: 100%; height: 0; }
 .pair { display: flex; flex-direction: column; }
-.pair-en { font-family: Inter, system-ui, sans-serif; font-size: 12px; line-height: 1.4; color: var(--muted); user-select: none; }
+.pair-en { font-family: var(--text-font); font-size: max(12px, calc(var(--ipa-size) * 0.48)); line-height: 1.4; color: var(--muted); user-select: none; }
 
 .w-variant { padding: 0; border: 0; background: none; font: inherit; color: var(--variant); border-bottom: 2px solid var(--variant); line-height: 1.2; }
 .w-guess { color: var(--guess); border-bottom: 2px dashed var(--guess); }
-.w-missing { color: var(--muted); border-bottom: 2px dotted var(--muted); font-family: Inter, system-ui, sans-serif; font-size: 0.8em; }
+.w-missing { color: var(--muted); border-bottom: 2px dotted var(--muted); font-family: var(--text-font); font-size: 0.8em; }
 
 /* Reading aloud: the word being spoken, or faintly its sentence when the voice reports no words. */
 .is-spoken, .is-spoken-sentence { border-radius: 4px; box-shadow: 0 0 0 2px var(--hl); background: var(--hl); transition: background 120ms, box-shadow 120ms; }
@@ -71,7 +84,7 @@ button:disabled { cursor: default; opacity: 0.45; }
 .picker-option:hover { background: color-mix(in srgb, var(--rule) 50%, transparent); }
 
 .scrim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.25); }
-.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(360px, 100vw); overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 24px; background: var(--surface); border-left: 1px solid var(--rule); box-shadow: -12px 0 32px rgb(0 0 0 / 0.18); }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(360px, 100vw); overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); border-left: 1px solid var(--rule); box-shadow: -12px 0 32px rgb(0 0 0 / 0.18); }
 /* Drawer enter/exit; DrawerTransition unmounts after the exit (EXIT_MS). */
 .drawer-layer[data-state='open'] .scrim { animation: fade-in 220ms ease-out both; }
 .drawer-layer[data-state='open'] .drawer { animation: slide-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -130,3 +143,45 @@ button:disabled { cursor: default; opacity: 0.45; }
 .theme-option[aria-selected='true']::after { content: '✓'; margin-left: auto; color: var(--variant); }
 .swatch { display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 5px 6px; border: 1px solid; border-radius: 6px; }
 .swatch span { width: 9px; height: 9px; border-radius: 50%; }
+
+/* Font settings: a dropdown per font, then sliders for how text in the boxes is set. */
+.font-settings { display: flex; flex-direction: column; gap: 10px; }
+.font-row { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.steppers { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.stepper-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 14px; }
+.stepper { display: inline-flex; align-items: center; height: 36px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+.stepper:focus-within { outline: 2px solid var(--variant); outline-offset: 2px; }
+.stepper.is-disabled { opacity: 0.45; }
+.stepper button { width: 32px; height: 100%; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 16px; line-height: 1; }
+.stepper button:hover:not(:disabled) { color: var(--text); background: color-mix(in srgb, var(--rule) 45%, transparent); }
+.stepper button:first-child { border-radius: 7px 0 0 7px; }
+.stepper button:last-child { border-radius: 0 7px 7px 0; }
+.stepper input { width: 3.2em; height: 100%; padding: 0; border: 0; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; -moz-appearance: textfield; }
+.stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper-unit { display: inline-flex; align-items: center; min-width: 1.2em; height: 100%; padding: 0 2px 0 2px; font-size: 14px; color: var(--muted); }
+.font-reset { align-self: flex-start; }
+
+/* Settings sections fold under their headings. */
+.drawer-head { margin-bottom: 4px; }
+.drawer-accent { align-self: stretch; margin-bottom: 8px; }
+.drawer-accent button { flex: 1; justify-content: center; }
+.settings-section { border-top: 1px solid var(--rule); }
+.settings-section > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; list-style: none; cursor: pointer; border-radius: 6px; }
+.settings-section > summary::-webkit-details-marker { display: none; }
+.settings-section > summary h3 { margin: 0; }
+.settings-section > summary::after { content: ''; width: 7px; height: 7px; margin-right: 6px; border-right: 1.8px solid var(--muted); border-bottom: 1.8px solid var(--muted); transform: translateY(-25%) rotate(45deg); transition: transform 150ms; }
+.settings-section:not([open]) > summary::after { transform: rotate(-45deg); }
+.settings-section > summary:hover h3 { color: var(--text); }
+.settings-section-body { padding: 2px 0 16px; }
+@media (prefers-reduced-motion: reduce) { .settings-section > summary::after { transition: none; } }
+.drawer-foot { padding-top: 16px; border-top: 1px solid var(--rule); }
+
+/* Reset buttons and the "are you sure?" dialog */
+.shortcut-reset { display: flex; justify-content: flex-end; margin-top: 2px; }
+.text-button.danger-button { color: var(--guess); border-color: color-mix(in srgb, var(--guess) 45%, var(--rule)); }
+.text-button.danger-button.is-filled { background: var(--guess); border-color: var(--guess); color: var(--surface); font-weight: 600; }
+.text-button.danger-button.is-filled:hover:not(:disabled) { background: color-mix(in srgb, var(--guess) 85%, var(--text)); }
+.confirm-dialog { width: min(400px, calc(100vw - 32px)); }
+.confirm-dialog h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+.confirm-dialog p { margin: 0 0 20px; font-size: 14px; color: var(--muted); }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }

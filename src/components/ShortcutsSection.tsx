@@ -62,8 +62,7 @@ export function ShortcutsSection({ value, onChange }: Props) {
   }, [capturing, value, onChange, bindings])
 
   return (
-    <section>
-      <h3>Keyboard shortcuts</h3>
+    <>
       <Switch
         label="Use keyboard shortcuts"
         checked={value.enabled}
@@ -104,21 +103,23 @@ export function ShortcutsSection({ value, onChange }: Props) {
               </li>
             ))}
           </ul>
+          <div className="shortcut-reset">
+            <button
+              type="button"
+              className="text-button"
+              disabled={Object.keys(value.bindings).length === 0}
+              onClick={() => {
+                setCapturing(null)
+                setNote('Shortcuts are back to their defaults.')
+                onChange({ ...value, bindings: DEFAULT_SHORTCUTS.bindings })
+              }}
+            >
+              Reset shortcuts
+            </button>
+          </div>
           <p className="shortcut-note" role="status">{note}</p>
-          <button
-            type="button"
-            className="text-button"
-            disabled={Object.keys(value.bindings).length === 0}
-            onClick={() => {
-              setCapturing(null)
-              setNote('Shortcuts are back to their defaults.')
-              onChange({ ...value, bindings: DEFAULT_SHORTCUTS.bindings })
-            }}
-          >
-            Reset to defaults
-          </button>
         </>
       )}
-    </section>
+    </>
   )
 }
