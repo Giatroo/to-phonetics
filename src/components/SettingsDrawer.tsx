@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import type { PhoneticOptions } from '../core/transcribe.ts'
 import type { Settings } from '../settings.ts'
-import { THEMES } from '../themes.ts'
-import { CheckIcon, CloseIcon } from './icons.tsx'
+import { getTheme, THEMES } from '../themes.ts'
+import { CloseIcon } from './icons.tsx'
 import { Switch } from './Switch.tsx'
 
 interface Props {
@@ -45,24 +45,21 @@ export function SettingsDrawer({ settings, onChange, onClose }: Props) {
         </div>
 
         <section>
-          <h3>Theme</h3>
-          <div className="themes">
-            {THEMES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className="theme-row"
-                aria-pressed={settings.theme === t.id}
-                onClick={() => onChange({ theme: t.id })}
-              >
-                <span className="theme-chip" style={{ background: t.bg }}>
-                  <span style={{ background: t.variant }} />
-                  <span style={{ background: t.guess }} />
-                </span>
-                <span className="theme-name">{t.name}</span>
-                {settings.theme === t.id && <CheckIcon />}
-              </button>
-            ))}
+          <h3>
+            <label htmlFor="theme-select">Theme</label>
+          </h3>
+          <div className="select">
+            <select id="theme-select" value={getTheme(settings.theme).id} onChange={(e) => onChange({ theme: e.target.value })}>
+              {(['light', 'dark'] as const).map((scheme) => (
+                <optgroup key={scheme} label={scheme === 'light' ? 'Light' : 'Dark'}>
+                  {THEMES.filter((t) => t.scheme === scheme).map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
           </div>
         </section>
 

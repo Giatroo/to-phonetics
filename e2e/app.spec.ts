@@ -31,7 +31,7 @@ test('guesses words missing from the dictionary', async ({ page }) => {
 test('settings change theme and options, and are remembered', async ({ page }) => {
   await page.getByLabel('English', { exact: true }).fill('to the shop')
   await page.getByRole('button', { name: 'Settings' }).click()
-  await page.getByRole('button', { name: 'Paper' }).click()
+  await page.getByLabel('Theme').selectOption({ label: 'Paper' })
   await page.getByRole('switch', { name: 'Weak forms' }).click()
   await page.getByRole('switch', { name: 'English words above IPA' }).click()
   await page.keyboard.press('Escape')
