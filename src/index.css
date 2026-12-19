@@ -1,15 +1,24 @@
 :root {
-  --bg: #1e1e2e;
-  --surface: #181825;
-  --text: #cdd6f4;
-  --muted: #a6adc8;
-  --rule: #45475a;
-  --variant: #89b4fa;
-  --guess: #fab387;
+  /* Paper, the default theme, until applyTheme sets the chosen one */
+  --bg: #fafaf8;
+  --surface: #ffffff;
+  --text: #1a1a1a;
+  --muted: #66665f;
+  --rule: #dddbd4;
+  --variant: #1f4fc7;
+  --guess: #b45309;
   /* Panels sit a few percent towards the text colour, so every theme gets a gentle contrast. */
   --panel: color-mix(in srgb, var(--bg) 95%, var(--text));
-  --ipa-font: 'Charis SIL', 'Doulos SIL', 'Gentium Plus', 'Noto Serif', serif;
-  font-family: Inter, system-ui, sans-serif;
+  /* Fonts and text settings; applyFonts sets the chosen ones (see src/fonts.ts). */
+  --ui-font: 'Nunito Variable', system-ui, sans-serif;
+  --text-font: 'Nunito Variable', system-ui, sans-serif;
+  --ipa-font: 'Noto Sans Variable', 'Doulos SIL', sans-serif;
+  --text-scale: 1;
+  --line-scale: 1;
+  --letter-spacing: 0em;
+  --word-spacing: 0em;
+  --font-width: 100%;
+  font-family: var(--ui-font);
   line-height: 1.5;
   background: var(--bg);
   color: var(--text);
@@ -40,7 +49,9 @@ button:disabled { cursor: default; opacity: 0.45; }
 .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 16px; align-items: stretch; }
 .panel { display: flex; flex-direction: column; height: 50vh; min-height: 300px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); }
 .panel-label { margin: 0; padding: 14px 18px 0; font-size: 12px; font-weight: 400; color: var(--muted); }
-.panel textarea { flex: 1; min-height: 0; padding: 8px 18px; border: 0; outline: none; resize: none; background: transparent; color: var(--text); font: inherit; font-size: 19px; line-height: 1.65; }
+.panel textarea { flex: 1; min-height: 0; padding: 8px 18px; border: 0; outline: none; resize: none; background: transparent; color: var(--text); font: inherit; font-family: var(--text-font); font-size: calc(19px * var(--text-scale)); line-height: calc(1.65 * var(--line-scale)); }
+/* The text settings shape both boxes. */
+.panel textarea, .ipa { letter-spacing: var(--letter-spacing); word-spacing: var(--word-spacing); font-stretch: var(--font-width); }
 .panel textarea::placeholder { color: var(--muted); }
 .panel-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 6px 8px 6px 18px; font-size: 12px; color: var(--muted); }
 .text-link { padding: 4px 2px; border: 0; background: none; font: inherit; color: var(--variant); text-decoration: underline; cursor: pointer; }
@@ -49,15 +60,15 @@ button:disabled { cursor: default; opacity: 0.45; }
 
 .output { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .output > .ipa { flex: 1; min-height: 0; overflow-y: auto; }
-.ipa { margin: 0; padding: 8px 18px; font-family: var(--ipa-font); font-size: 25px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
-.ipa-interlinear { display: flex; flex-wrap: wrap; align-content: flex-start; column-gap: 14px; row-gap: 12px; white-space: normal; line-height: 1.5; }
+.ipa { margin: 0; padding: 8px 18px; font-family: var(--ipa-font); font-size: calc(25px * var(--text-scale)); line-height: calc(1.8 * var(--line-scale)); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ipa-interlinear { display: flex; flex-wrap: wrap; align-content: flex-start; column-gap: calc(14px * var(--text-scale) + var(--word-spacing)); row-gap: calc(12px * var(--line-scale)); white-space: normal; line-height: 1.5; }
 .line-break { flex-basis: 100%; height: 0; }
 .pair { display: flex; flex-direction: column; }
-.pair-en { font-family: Inter, system-ui, sans-serif; font-size: 12px; line-height: 1.4; color: var(--muted); user-select: none; }
+.pair-en { font-family: var(--text-font); font-size: calc(12px * var(--text-scale)); line-height: 1.4; color: var(--muted); user-select: none; }
 
 .w-variant { padding: 0; border: 0; background: none; font: inherit; color: var(--variant); border-bottom: 2px solid var(--variant); line-height: 1.2; }
 .w-guess { color: var(--guess); border-bottom: 2px dashed var(--guess); }
-.w-missing { color: var(--muted); border-bottom: 2px dotted var(--muted); font-family: Inter, system-ui, sans-serif; font-size: 0.8em; }
+.w-missing { color: var(--muted); border-bottom: 2px dotted var(--muted); font-family: var(--text-font); font-size: 0.8em; }
 
 /* Reading aloud: the word being spoken, or faintly its sentence when the voice reports no words. */
 .is-spoken, .is-spoken-sentence { border-radius: 4px; box-shadow: 0 0 0 2px var(--hl); background: var(--hl); transition: background 120ms, box-shadow 120ms; }
@@ -130,3 +141,12 @@ button:disabled { cursor: default; opacity: 0.45; }
 .theme-option[aria-selected='true']::after { content: '✓'; margin-left: auto; color: var(--variant); }
 .swatch { display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 5px 6px; border: 1px solid; border-radius: 6px; }
 .swatch span { width: 9px; height: 9px; border-radius: 50%; }
+
+/* Font settings: a dropdown per font, then sliders for how text in the boxes is set. */
+.font-settings { display: flex; flex-direction: column; gap: 10px; }
+.font-row { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.range-row { display: grid; grid-template-columns: 1fr 140px 4.2em; align-items: center; gap: 10px; min-height: 36px; font-size: 14px; }
+.range-row input[type='range'] { width: 100%; height: 24px; margin: 0; accent-color: var(--variant); background: transparent; cursor: pointer; }
+.range-row input[type='range']:disabled { cursor: default; opacity: 0.4; }
+.range-value { text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); }
+.font-reset { align-self: flex-start; }

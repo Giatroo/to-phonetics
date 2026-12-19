@@ -14,6 +14,7 @@ import { speak, speechSupported, stopSpeaking, type SpeechProgress } from './spe
 import { useTagger } from './tagger.ts'
 import { spokenText } from './core/spoken.ts'
 import { applyTheme } from './themes.ts'
+import { applyFonts } from './fonts.ts'
 import { useShortcuts } from './useShortcuts.ts'
 
 const MAX_CHARS = 5000
@@ -50,6 +51,7 @@ export default function App() {
   const tagger = useTagger(settings.sentenceContext)
 
   useEffect(() => applyTheme(settings.theme), [settings.theme])
+  useEffect(() => applyFonts(settings.fonts), [settings.fonts])
   useEffect(() => stopSpeaking, [])
 
   const results = useMemo(

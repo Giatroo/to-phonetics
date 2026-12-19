@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { Accent, PhoneticOptions } from './core/transcribe.ts'
+import { DEFAULT_FONTS, normaliseFonts, type FontSettings } from './fonts.ts'
 import { DEFAULT_SHORTCUTS, type ShortcutSettings } from './shortcuts.ts'
 import { DEFAULT_THEME } from './themes.ts'
 
 export interface Settings {
   accent: Accent
   theme: string
+  /** Fonts of the interface and the two text boxes, and how the text is set */
+  fonts: FontSettings
   showEnglish: boolean
   rate: number
   /** Read-aloud voice per accent, by voiceURI; empty picks the most natural one available. */
@@ -22,6 +25,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   accent: 'uk',
   theme: DEFAULT_THEME,
+  fonts: DEFAULT_FONTS,
   showEnglish: false,
   rate: 1,
   voice: { uk: '', us: '' },
@@ -39,6 +43,7 @@ function load(): Settings {
     return {
       ...DEFAULT_SETTINGS,
       ...saved,
+      fonts: normaliseFonts(saved.fonts),
       phonetics: { ...DEFAULT_SETTINGS.phonetics, ...saved.phonetics },
       choices: { ...DEFAULT_SETTINGS.choices, ...saved.choices },
       voice: { ...DEFAULT_SETTINGS.voice, ...saved.voice },

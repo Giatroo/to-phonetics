@@ -3,6 +3,7 @@ import type { PhoneticOptions } from '../core/transcribe.ts'
 import type { Settings } from '../settings.ts'
 import { CloseIcon } from './icons.tsx'
 import { ThemePicker } from './ThemePicker.tsx'
+import { FontSettings } from './FontSettings.tsx'
 import { SpeedSlider } from './SpeedSlider.tsx'
 import { ShortcutsSection } from './ShortcutsSection.tsx'
 import { Switch } from './Switch.tsx'
@@ -50,6 +51,8 @@ export function SettingsDrawer({ settings, onChange, onClose }: Props) {
           <h3>Theme</h3>
           <ThemePicker value={settings.theme} onChange={(theme) => onChange({ theme })} />
         </section>
+
+        <FontSettings value={settings.fonts} onChange={(fonts) => onChange({ fonts })} />
 
         <section>
           <h3>Display</h3>

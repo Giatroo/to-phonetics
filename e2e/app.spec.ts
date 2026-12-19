@@ -43,15 +43,54 @@ test('settings change theme and options, and are remembered', async ({ page }) =
   await page.getByLabel('English', { exact: true }).fill('to the shop')
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('combobox', { name: /Theme/ }).click()
-  await page.getByRole('option', { name: 'Paper' }).click()
+  await page.getByRole('option', { name: 'Catppuccin Mocha' }).click()
   await page.getByRole('switch', { name: 'Weak forms' }).click()
   await page.getByRole('switch', { name: 'English words above IPA' }).click()
   await page.keyboard.press('Escape')
   await expect(page.locator('.pair-en').first()).toHaveText('to')
   await expect(page.locator('.pair-ipa').first()).toHaveText('tə')
   await page.reload()
-  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
   await expect(page.getByRole('switch', { name: 'Weak forms' })).toHaveCount(0)
+})
+
+test('starts in the Paper theme', async ({ page }) => {
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
+  await expect(page.locator('html')).toHaveCSS('--bg', '#FAFAF8')
+})
+
+test('font settings change the fonts and text, and are remembered', async ({ page }) => {
+  await page.getByLabel('English', { exact: true }).fill('far away')
+  const textarea = page.getByLabel('English', { exact: true })
+  const ipa = page.locator('.output .ipa')
+  await expect(textarea).toHaveCSS('font-family', /Nunito/)
+  await expect(ipa).toHaveCSS('font-family', /Noto Sans/)
+  await expect(textarea).toHaveCSS('font-size', '19px')
+
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByLabel('Interface').selectOption('lexend')
+  await page.getByLabel('English text').selectOption('literata')
+  await page.getByLabel('IPA', { exact: true }).selectOption('doulos')
+  // Fonts that lack IPA symbols are not offered for the IPA box.
+  await expect(page.getByLabel('IPA', { exact: true }).locator('option', { hasText: 'Nunito' })).toHaveCount(0)
+  await page.getByLabel('Size').fill('150')
+  await page.getByLabel('Letter spacing').fill('10')
+  // Doulos and Literata have one width.
+  await expect(page.getByLabel('Width')).toBeDisabled()
+  await page.keyboard.press('Escape')
+
+  await expect(page.locator('body')).toHaveCSS('font-family', /Lexend/)
+  await expect(textarea).toHaveCSS('font-family', /Literata/)
+  await expect(ipa).toHaveCSS('font-family', /Doulos SIL/)
+  await expect(textarea).toHaveCSS('font-size', '28.5px')
+  await expect(ipa).toHaveCSS('letter-spacing', '3.75px')
+
+  await page.reload()
+  await expect(page.getByLabel('English', { exact: true })).toHaveCSS('font-family', /Literata/)
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('button', { name: 'Reset fonts' }).click()
+  await expect(page.getByLabel('Interface')).toHaveValue('nunito')
+  await expect(page.getByRole('button', { name: 'Reset fonts' })).toBeDisabled()
 })
 
 test('has no accessibility violations, with settings closed and open', async ({ page }) => {
