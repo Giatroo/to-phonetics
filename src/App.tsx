@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Output } from './components/Output.tsx'
 import { SettingsDrawer } from './components/SettingsDrawer.tsx'
-import { CopyIcon, CloseIcon, PlayIcon, SettingsIcon, StopIcon } from './components/icons.tsx'
+import { CopyIcon, CloseIcon, PlayIcon, SettingsIcon, StopIcon, UKFlag, USFlag } from './components/icons.tsx'
 import { transcribe, type Accent, type Result } from './core/transcribe.ts'
 import { useDictionary } from './dictionary.ts'
 import { guessPronunciations } from './fallback/espeak.ts'
@@ -12,9 +12,9 @@ import { applyTheme } from './themes.ts'
 const MAX_CHARS = 5000
 const SAMPLE = 'I read the book about the weather in Bath. Either way, my tomato salad was quizzified.'
 
-const ACCENTS: { id: Accent; label: string }[] = [
-  { id: 'uk', label: 'British' },
-  { id: 'us', label: 'American' },
+const ACCENTS: { id: Accent; label: string; Flag: () => React.JSX.Element }[] = [
+  { id: 'uk', label: 'British', Flag: UKFlag },
+  { id: 'us', label: 'American', Flag: USFlag },
 ]
 
 /** Plain IPA for the clipboard; missing words keep their spelling. */
@@ -86,6 +86,7 @@ export default function App() {
           <div className="segmented" role="group" aria-label="Accent">
             {ACCENTS.map((a) => (
               <button key={a.id} type="button" aria-pressed={settings.accent === a.id} onClick={() => update({ accent: a.id })}>
+                <a.Flag />
                 {a.label}
               </button>
             ))}
