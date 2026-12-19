@@ -48,3 +48,24 @@ test('has no accessibility violations, with settings closed and open', async ({ 
   await page.getByRole('button', { name: 'Settings' }).click()
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 })
+
+test('settings drawer slides out before unmounting and returns focus', async ({ page }) => {
+  const settings = page.getByRole('button', { name: 'Settings' })
+  await settings.click()
+  const dialog = page.getByRole('dialog', { name: 'Settings' })
+  await expect(dialog).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Close settings' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  // While sliding out it is inert: gone from the accessibility tree, then from the DOM.
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator('.drawer')).toHaveCount(0)
+  await expect(settings).toBeFocused()
+
+  await settings.click()
+  await page.locator('.scrim').click({ position: { x: 10, y: 10 } })
+  await expect(page.locator('.drawer')).toHaveCount(0)
+  await settings.click()
+  await page.getByRole('button', { name: 'Close settings' }).click()
+  await expect(page.locator('.drawer')).toHaveCount(0)
+  await expect(settings).toBeFocused()
+})
