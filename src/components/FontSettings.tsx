@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { DEFAULT_FONTS, FONT_RANGES, FONTS, getFont, getIpaFont, type FontSettings as Fonts } from '../fonts.ts'
+import { DEFAULT_FONTS, FONT_RANGES, FONTS, getFont, getIpaFont, snap, type FontSettings as Fonts } from '../fonts.ts'
 
 interface Props {
   value: Fonts
@@ -40,7 +40,7 @@ function Stepper({ label, value, range, unit, disabled, onChange }: {
     setShown(value)
     setDraft(String(value))
   }
-  const clamp = (v: number) => Math.min(range.max, Math.max(range.min, Math.round(v / range.step) * range.step))
+  const clamp = (v: number) => snap(v, range)
   const commit = () => {
     const v = Number(draft)
     if (draft.trim() === '' || !Number.isFinite(v)) setDraft(String(value))
@@ -58,7 +58,7 @@ function Stepper({ label, value, range, unit, disabled, onChange }: {
         <input
           id={id}
           type="number"
-          inputMode="numeric"
+          inputMode="decimal"
           {...range}
           value={draft}
           disabled={disabled}
@@ -97,10 +97,11 @@ export function FontSettings({ value, onChange }: Props) {
       <FontSelect label="IPA" value={ipa.id} options={FONTS.filter((f) => f.ipa)} onChange={(ipa) => set({ ipa })} />
 
       <div className="steppers">
-        <Stepper label="Size" value={value.size} range={FONT_RANGES.size} unit="%" onChange={(size) => set({ size })} />
-        <Stepper label="Line height" value={value.lineHeight} range={FONT_RANGES.lineHeight} unit="%" onChange={(lineHeight) => set({ lineHeight })} />
-        <Stepper label="Letter spacing" value={value.letterSpacing} range={FONT_RANGES.letterSpacing} onChange={(letterSpacing) => set({ letterSpacing })} />
-        <Stepper label="Word spacing" value={value.wordSpacing} range={FONT_RANGES.wordSpacing} onChange={(wordSpacing) => set({ wordSpacing })} />
+        <Stepper label="English text size" value={value.textSize} range={FONT_RANGES.textSize} unit="px" onChange={(textSize) => set({ textSize })} />
+        <Stepper label="IPA size" value={value.ipaSize} range={FONT_RANGES.ipaSize} unit="px" onChange={(ipaSize) => set({ ipaSize })} />
+        <Stepper label="Line height" value={value.lineSpacing} range={FONT_RANGES.lineSpacing} unit="×" onChange={(lineSpacing) => set({ lineSpacing })} />
+        <Stepper label="Letter spacing" value={value.letterSpacing} range={FONT_RANGES.letterSpacing} unit="px" onChange={(letterSpacing) => set({ letterSpacing })} />
+        <Stepper label="Word spacing" value={value.wordSpacing} range={FONT_RANGES.wordSpacing} unit="px" onChange={(wordSpacing) => set({ wordSpacing })} />
         <Stepper label="Width" value={value.width} range={FONT_RANGES.width} unit="%" disabled={!hasWidth} onChange={(width) => set({ width })} />
       </div>
       {!hasWidth && <p className="setting-note">Width changes Noto Sans and Noto Serif only.</p>}

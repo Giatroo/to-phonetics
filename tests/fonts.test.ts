@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_FONTS, FONT_RANGES, FONTS, getFont, getIpaFont, normaliseFonts } from '../src/fonts.ts'
+import { DEFAULT_FONTS, FONT_RANGES, FONTS, getFont, getIpaFont, normaliseFonts, snap } from '../src/fonts.ts'
 
 describe('fonts', () => {
   it('have unique ids', () => {
@@ -25,12 +25,19 @@ describe('fonts', () => {
     }
   })
 
-  it('clamp saved values and fill in missing ones', () => {
+  it('clamp saved values, fill in missing ones and drop unknown ones', () => {
     expect(normaliseFonts(undefined)).toEqual(DEFAULT_FONTS)
-    const fonts = normaliseFonts({ size: 900, letterSpacing: -50, width: Number.NaN, ui: 'inter' })
-    expect(fonts.size).toBe(FONT_RANGES.size.max)
+    const fonts = normaliseFonts({ textSize: 900, letterSpacing: -50, width: Number.NaN, ui: 'inter', size: 150 } as never)
+    expect(fonts.textSize).toBe(FONT_RANGES.textSize.max)
     expect(fonts.letterSpacing).toBe(FONT_RANGES.letterSpacing.min)
     expect(fonts.width).toBe(DEFAULT_FONTS.width)
     expect(fonts.ui).toBe('inter')
+    expect(fonts).not.toHaveProperty('size')
+  })
+
+  it('snap values to whole steps without rounding errors', () => {
+    expect(snap(1.6 + 0.1, FONT_RANGES.lineSpacing)).toBe(1.7)
+    expect(snap(0.3, FONT_RANGES.letterSpacing)).toBe(0.5)
+    expect(snap(20.4, FONT_RANGES.textSize)).toBe(20)
   })
 })

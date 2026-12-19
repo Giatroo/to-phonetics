@@ -68,21 +68,22 @@ test('font settings change the fonts and text, and are remembered', async ({ pag
   await expect(textarea).toHaveCSS('font-size', '19px')
 
   await page.getByRole('button', { name: 'Settings' }).click()
-  await page.getByLabel('Interface').selectOption('lexend')
-  await page.getByLabel('English text').selectOption('literata')
+  await page.getByLabel('Interface', { exact: true }).selectOption('lexend')
+  await page.getByLabel('English text', { exact: true }).selectOption('literata')
   await page.getByLabel('IPA', { exact: true }).selectOption('doulos')
   // Fonts that lack IPA symbols are not offered for the IPA box.
   await expect(page.getByLabel('IPA', { exact: true }).locator('option', { hasText: 'Nunito' })).toHaveCount(0)
-  await page.getByLabel('Size', { exact: true }).fill('150')
-  await page.getByLabel('Letter spacing', { exact: true }).fill('10')
+  await page.getByLabel('English text size', { exact: true }).fill('28')
+  await page.getByLabel('IPA size', { exact: true }).fill('32')
+  await page.getByLabel('Letter spacing', { exact: true }).fill('2.5')
   // The buttons and arrow keys step the value.
   await page.getByRole('button', { name: 'Increase word spacing' }).click()
   await page.getByLabel('Word spacing', { exact: true }).press('ArrowUp')
-  await expect(page.getByLabel('Word spacing', { exact: true })).toHaveValue('10')
+  await expect(page.getByLabel('Word spacing', { exact: true })).toHaveValue('2')
   // A typed value outside the range is brought back into it.
   await page.getByLabel('Line height', { exact: true }).fill('900')
   await page.getByLabel('Line height', { exact: true }).press('Enter')
-  await expect(page.getByLabel('Line height', { exact: true })).toHaveValue('160')
+  await expect(page.getByLabel('Line height', { exact: true })).toHaveValue('3')
   // Doulos and Literata have one width.
   await expect(page.getByLabel('Width', { exact: true })).toBeDisabled()
   await page.keyboard.press('Escape')
@@ -90,15 +91,30 @@ test('font settings change the fonts and text, and are remembered', async ({ pag
   await expect(page.locator('body')).toHaveCSS('font-family', /Lexend/)
   await expect(textarea).toHaveCSS('font-family', /Literata/)
   await expect(ipa).toHaveCSS('font-family', /Doulos SIL/)
-  await expect(textarea).toHaveCSS('font-size', '28.5px')
-  await expect(ipa).toHaveCSS('letter-spacing', '3.75px')
+  await expect(textarea).toHaveCSS('font-size', '28px')
+  await expect(ipa).toHaveCSS('font-size', '32px')
+  await expect(ipa).toHaveCSS('letter-spacing', '2.5px')
+  await expect(ipa).toHaveCSS('word-spacing', '2px')
 
   await page.reload()
   await expect(page.getByLabel('English', { exact: true })).toHaveCSS('font-family', /Literata/)
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'Reset fonts' }).click()
-  await expect(page.getByLabel('Interface')).toHaveValue('nunito')
+  await expect(page.getByLabel('Interface', { exact: true })).toHaveValue('nunito')
   await expect(page.getByRole('button', { name: 'Reset fonts' })).toBeDisabled()
+})
+
+test('connected speech shows only the options for the chosen accent', async ({ page }) => {
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(page.getByRole('switch', { name: 'Linking r' })).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Flapping' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'American', exact: true }).click()
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(page.getByRole('switch', { name: 'Flapping' })).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Linking r' })).toHaveCount(0)
+  await expect(page.getByRole('switch', { name: 'Weak forms' })).toBeVisible()
 })
 
 test('has no accessibility violations, with settings closed and open', async ({ page }) => {

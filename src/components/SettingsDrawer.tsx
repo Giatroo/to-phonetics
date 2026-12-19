@@ -67,10 +67,10 @@ export function SettingsDrawer({ settings, onChange, onClose }: Props) {
             checked={settings.sentenceContext}
             onChange={(v) => onChange({ sentenceContext: v })}
           />
-          {PHONETIC_OPTIONS.map((o) => (
+          {PHONETIC_OPTIONS.filter((o) => !o.accent || o.accent === settings.accent).map((o) => (
             <Switch
               key={o.key}
-              label={o.label + (o.accent ? (o.accent === 'uk' ? ' (British)' : ' (American)') : '')}
+              label={o.label}
               hint={o.hint}
               checked={settings.phonetics[o.key]}
               onChange={(v) => setPhonetic(o.key, v)}

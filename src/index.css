@@ -13,10 +13,11 @@
   --ui-font: 'Nunito Variable', system-ui, sans-serif;
   --text-font: 'Nunito Variable', system-ui, sans-serif;
   --ipa-font: 'Noto Sans Variable', 'Doulos SIL', sans-serif;
-  --text-scale: 1;
-  --line-scale: 1;
-  --letter-spacing: 0em;
-  --word-spacing: 0em;
+  --text-size: 19px;
+  --ipa-size: 25px;
+  --line-spacing: 1.7;
+  --letter-spacing: 0px;
+  --word-spacing: 0px;
   --font-width: 100%;
   font-family: var(--ui-font);
   line-height: 1.5;
@@ -49,7 +50,7 @@ button:disabled { cursor: default; opacity: 0.45; }
 .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 16px; align-items: stretch; }
 .panel { display: flex; flex-direction: column; height: 50vh; min-height: 300px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); }
 .panel-label { margin: 0; padding: 14px 18px 0; font-size: 12px; font-weight: 400; color: var(--muted); }
-.panel textarea { flex: 1; min-height: 0; padding: 8px 18px; border: 0; outline: none; resize: none; background: transparent; color: var(--text); font: inherit; font-family: var(--text-font); font-size: calc(19px * var(--text-scale)); line-height: calc(1.65 * var(--line-scale)); }
+.panel textarea { flex: 1; min-height: 0; padding: 8px 18px; border: 0; outline: none; resize: none; background: transparent; color: var(--text); font: inherit; font-family: var(--text-font); font-size: var(--text-size); line-height: var(--line-spacing); }
 /* The text settings shape both boxes. */
 .panel textarea, .ipa { letter-spacing: var(--letter-spacing); word-spacing: var(--word-spacing); font-stretch: var(--font-width); }
 .panel textarea::placeholder { color: var(--muted); }
@@ -60,11 +61,11 @@ button:disabled { cursor: default; opacity: 0.45; }
 
 .output { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .output > .ipa { flex: 1; min-height: 0; overflow-y: auto; }
-.ipa { margin: 0; padding: 8px 18px; font-family: var(--ipa-font); font-size: calc(25px * var(--text-scale)); line-height: calc(1.8 * var(--line-scale)); white-space: pre-wrap; overflow-wrap: anywhere; }
-.ipa-interlinear { display: flex; flex-wrap: wrap; align-content: flex-start; column-gap: calc(14px * var(--text-scale) + var(--word-spacing)); row-gap: calc(12px * var(--line-scale)); white-space: normal; line-height: 1.5; }
+.ipa { margin: 0; padding: 8px 18px; font-family: var(--ipa-font); font-size: var(--ipa-size); line-height: var(--line-spacing); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ipa-interlinear { display: flex; flex-wrap: wrap; align-content: flex-start; column-gap: calc(0.56em + var(--word-spacing)); row-gap: max(4px, calc((var(--line-spacing) - 1.2) * 0.96em)); white-space: normal; line-height: 1.5; }
 .line-break { flex-basis: 100%; height: 0; }
 .pair { display: flex; flex-direction: column; }
-.pair-en { font-family: var(--text-font); font-size: calc(12px * var(--text-scale)); line-height: 1.4; color: var(--muted); user-select: none; }
+.pair-en { font-family: var(--text-font); font-size: max(12px, calc(var(--ipa-size) * 0.48)); line-height: 1.4; color: var(--muted); user-select: none; }
 
 .w-variant { padding: 0; border: 0; background: none; font: inherit; color: var(--variant); border-bottom: 2px solid var(--variant); line-height: 1.2; }
 .w-guess { color: var(--guess); border-bottom: 2px dashed var(--guess); }
