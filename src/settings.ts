@@ -20,6 +20,8 @@ export interface Settings {
   choices: Record<Accent, Record<string, number>>
   /** Keyboard shortcuts: on or off, and keys the user changed */
   shortcuts: ShortcutSettings
+  /** Settings sections the user folded away, by id */
+  folded: string[]
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -33,6 +35,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sentenceContext: true,
   choices: { uk: {}, us: {} },
   shortcuts: DEFAULT_SHORTCUTS,
+  folded: [],
 }
 
 const STORAGE_KEY = 'to-phonetics:settings'
@@ -48,6 +51,7 @@ function load(): Settings {
       choices: { ...DEFAULT_SETTINGS.choices, ...saved.choices },
       voice: { ...DEFAULT_SETTINGS.voice, ...saved.voice },
       shortcuts: { ...DEFAULT_SHORTCUTS, ...saved.shortcuts, bindings: { ...saved.shortcuts?.bindings } },
+      folded: Array.isArray(saved.folded) ? saved.folded.filter((id) => typeof id === 'string') : [],
     }
   } catch {
     return DEFAULT_SETTINGS

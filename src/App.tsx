@@ -4,7 +4,8 @@ import { Output } from './components/Output.tsx'
 import { SettingsDrawer } from './components/SettingsDrawer.tsx'
 import { SpeedSlider } from './components/SpeedSlider.tsx'
 import { ShortcutHelp } from './components/ShortcutHelp.tsx'
-import { CopyIcon, CloseIcon, PlayIcon, SettingsIcon, StopIcon, UKFlag, USFlag } from './components/icons.tsx'
+import { CopyIcon, CloseIcon, PlayIcon, SettingsIcon, StopIcon } from './components/icons.tsx'
+import { AccentToggle } from './components/AccentToggle.tsx'
 import { transcribe, type Accent, type Result } from './core/transcribe.ts'
 import { useCommonWords, useDictionary } from './dictionary.ts'
 import { guessPronunciations } from './fallback/espeak.ts'
@@ -18,12 +19,6 @@ import { applyFonts } from './fonts.ts'
 import { useShortcuts } from './useShortcuts.ts'
 
 const MAX_CHARS = 5000
-const SAMPLE = 'I read the book about the weather in Bath. Either way, my tomato salad was quizzified.'
-
-const ACCENTS: { id: Accent; label: string; Flag: () => React.JSX.Element }[] = [
-  { id: 'uk', label: 'British', Flag: UKFlag },
-  { id: 'us', label: 'American', Flag: USFlag },
-]
 
 /** Plain IPA for the clipboard; missing words keep their spelling. */
 const toPlainIpa = (results: Result[]): string =>
@@ -31,7 +26,7 @@ const toPlainIpa = (results: Result[]): string =>
 
 export default function App() {
   const [settings, update] = useSettings()
-  const [text, setText] = useState(SAMPLE)
+  const [text, setText] = useState('')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const settingsButton = useRef<HTMLButtonElement>(null)
   // Stable, so the drawer's focus effect doesn't rerun on every render.
@@ -179,16 +174,12 @@ export default function App() {
   return (
     <div className="page">
       <header className="top">
-        <h1 className="wordmark">/tə fəˈnetɪks/</h1>
+        <h1 className="wordmark">
+          <img className="logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="30" height="30" />
+          <span>/tə fəˈnetɪks/</span>
+        </h1>
         <div className="top-actions">
-          <div className="segmented" role="group" aria-label="Accent">
-            {ACCENTS.map((a) => (
-              <button key={a.id} type="button" aria-pressed={settings.accent === a.id} title={withKey('Switch accent', keys.toggleAccent)} onClick={() => update({ accent: a.id })}>
-                <a.Flag />
-                {a.label}
-              </button>
-            ))}
-          </div>
+          <AccentToggle value={settings.accent} title={withKey('Switch accent', keys.toggleAccent)} onChange={(accent) => update({ accent })} />
           <button
             type="button"
             ref={settingsButton}

@@ -63,12 +63,13 @@ test('font settings change the fonts and text, and are remembered', async ({ pag
   await page.getByLabel('English', { exact: true }).fill('far away')
   const textarea = page.getByLabel('English', { exact: true })
   const ipa = page.locator('.output .ipa')
+  await expect(page.locator('body')).toHaveCSS('font-family', /Lexend/)
   await expect(textarea).toHaveCSS('font-family', /Nunito/)
-  await expect(ipa).toHaveCSS('font-family', /Noto Sans/)
+  await expect(ipa).toHaveCSS('font-family', /Inter/)
   await expect(textarea).toHaveCSS('font-size', '19px')
 
   await page.getByRole('button', { name: 'Settings' }).click()
-  await page.getByLabel('Interface', { exact: true }).selectOption('lexend')
+  await page.getByLabel('Interface', { exact: true }).selectOption('atkinson')
   await page.getByLabel('English text', { exact: true }).selectOption('literata')
   await page.getByLabel('IPA', { exact: true }).selectOption('doulos')
   // Fonts that lack IPA symbols are not offered for the IPA box.
@@ -88,7 +89,7 @@ test('font settings change the fonts and text, and are remembered', async ({ pag
   await expect(page.getByLabel('Width', { exact: true })).toBeDisabled()
   await page.keyboard.press('Escape')
 
-  await expect(page.locator('body')).toHaveCSS('font-family', /Lexend/)
+  await expect(page.locator('body')).toHaveCSS('font-family', /Atkinson/)
   await expect(textarea).toHaveCSS('font-family', /Literata/)
   await expect(ipa).toHaveCSS('font-family', /Doulos SIL/)
   await expect(textarea).toHaveCSS('font-size', '28px')
@@ -100,7 +101,7 @@ test('font settings change the fonts and text, and are remembered', async ({ pag
   await expect(page.getByLabel('English', { exact: true })).toHaveCSS('font-family', /Literata/)
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'Reset fonts' }).click()
-  await expect(page.getByLabel('Interface', { exact: true })).toHaveValue('nunito')
+  await expect(page.getByLabel('Interface', { exact: true })).toHaveValue('lexend')
   await expect(page.getByRole('button', { name: 'Reset fonts' })).toBeDisabled()
 })
 
@@ -117,7 +118,54 @@ test('connected speech shows only the options for the chosen accent', async ({ p
   await expect(page.getByRole('switch', { name: 'Weak forms' })).toBeVisible()
 })
 
+test('starts with an empty text box and shows the logo beside the name', async ({ page }) => {
+  await expect(page.getByLabel('English', { exact: true })).toHaveValue('')
+  await expect(page.locator('.wordmark .logo')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('/tə fəˈnetɪks/')
+})
+
+test('settings: accent at the top, sections in order, folding is remembered', async ({ page }) => {
+  await page.getByRole('button', { name: 'Settings' }).click()
+  const drawer = page.getByRole('dialog', { name: 'Settings' })
+  await expect(drawer.locator('summary')).toHaveText(['Display', 'Connected speech', 'Reading speed', 'Voice', 'Theme', 'Fonts', 'Keyboard shortcuts'])
+  await drawer.getByRole('button', { name: 'American', exact: true }).click()
+  await expect(drawer.getByRole('switch', { name: 'Flapping' })).toBeVisible()
+
+  await drawer.locator('summary', { hasText: 'Fonts' }).click()
+  await expect(drawer.getByLabel('Interface', { exact: true })).toBeHidden()
+  await page.reload()
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(page.getByLabel('Interface', { exact: true })).toBeHidden()
+  await expect(page.getByRole('button', { name: 'American', pressed: true }).first()).toBeVisible()
+  await page.locator('summary', { hasText: 'Fonts' }).press('Enter')
+  await expect(page.getByLabel('Interface', { exact: true })).toBeVisible()
+})
+
+test('reset all settings asks first, then restores the defaults', async ({ page }) => {
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('switch', { name: 'Weak forms' }).click()
+  await page.getByLabel('Interface', { exact: true }).selectOption('inter')
+  await page.getByRole('button', { name: 'Reset all settings' }).click()
+  const confirm = page.getByRole('alertdialog', { name: 'Reset all settings?' })
+  await expect(confirm).toBeVisible()
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  // Escape and Cancel keep everything, and leave the settings open.
+  await page.keyboard.press('Escape')
+  await expect(confirm).toHaveCount(0)
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Weak forms' })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('button', { name: 'Reset all settings' }).click()
+  await confirm.getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.getByLabel('Interface', { exact: true })).toHaveValue('inter')
+
+  await page.getByRole('button', { name: 'Reset all settings' }).click()
+  await confirm.getByRole('button', { name: 'Reset everything' }).click()
+  await expect(page.getByRole('switch', { name: 'Weak forms' })).toHaveAttribute('aria-checked', 'false')
+  await expect(page.getByLabel('Interface', { exact: true })).toHaveValue('lexend')
+})
+
 test('has no accessibility violations, with settings closed and open', async ({ page }) => {
+  await page.getByLabel('English', { exact: true }).fill('far away')
   await expect(output(page)).not.toBeEmpty()
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   await page.getByRole('button', { name: 'Settings' }).click()

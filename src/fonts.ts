@@ -53,9 +53,9 @@ export interface FontSettings {
 }
 
 export const DEFAULT_FONTS: FontSettings = {
-  ui: 'nunito',
+  ui: 'lexend',
   text: 'nunito',
-  ipa: 'noto-sans',
+  ipa: 'inter',
   textSize: 19,
   ipaSize: 25,
   lineSpacing: 1.7,

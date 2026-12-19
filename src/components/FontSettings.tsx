@@ -90,8 +90,7 @@ export function FontSettings({ value, onChange }: Props) {
   const isDefault = JSON.stringify(value) === JSON.stringify(DEFAULT_FONTS)
 
   return (
-    <section className="font-settings">
-      <h3>Fonts</h3>
+    <div className="font-settings">
       <FontSelect label="Interface" value={ui.id} options={FONTS} onChange={(ui) => set({ ui })} />
       <FontSelect label="English text" value={text.id} options={FONTS} onChange={(text) => set({ text })} />
       <FontSelect label="IPA" value={ipa.id} options={FONTS.filter((f) => f.ipa)} onChange={(ipa) => set({ ipa })} />
@@ -109,6 +108,6 @@ export function FontSettings({ value, onChange }: Props) {
       <button type="button" className="text-button font-reset" disabled={isDefault} onClick={() => onChange(DEFAULT_FONTS)}>
         Reset fonts
       </button>
-    </section>
+    </div>
   )
 }
