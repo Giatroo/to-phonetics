@@ -3,6 +3,7 @@ import type { PhoneticOptions } from '../core/transcribe.ts'
 import type { Settings } from '../settings.ts'
 import { THEMES } from '../themes.ts'
 import { CheckIcon, CloseIcon } from './icons.tsx'
+import { ShortcutsSection } from './ShortcutsSection.tsx'
 import { Switch } from './Switch.tsx'
 
 interface Props {
@@ -94,6 +95,8 @@ export function SettingsDrawer({ settings, onChange, onClose }: Props) {
             ))}
           </div>
         </section>
+
+        <ShortcutsSection value={settings.shortcuts} onChange={(shortcuts) => onChange({ shortcuts })} />
       </div>
     </>
   )
