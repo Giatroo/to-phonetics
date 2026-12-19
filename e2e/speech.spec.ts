@@ -74,7 +74,10 @@ test('reads aloud with the most natural voice, highlighting the word being spoke
     { text: 'Then we left.', voice: 'Microsoft Sonia Online (Natural) - English (United Kingdom)' },
   ])
 
-  // Before the voice reports a word, the sentence is faintly highlighted.
+  // A voice that reports words does so at once: the sentence isn't lit up meanwhile.
+  await page.waitForTimeout(300)
+  await expect(page.locator('.is-spoken-sentence')).toHaveCount(0)
+  // A voice that reports no words gets the sentence faintly highlighted, after a second.
   await expect(page.locator('.is-spoken-sentence')).toHaveText(['aɪ', 'riːd', 'ɪt'])
   await fake(page, (s) => s.boundary(2))
   await expect(page.locator('.is-spoken')).toHaveText('riːd')
@@ -89,15 +92,15 @@ test('reads aloud with the most natural voice, highlighting the word being spoke
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
 })
 
-test('highlights the English word too, and clears when reading ends', async ({ page }) => {
+test('highlights only the IPA when English is shown above, and clears when reading ends', async ({ page }) => {
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('switch', { name: 'English words above IPA' }).click()
   await page.keyboard.press('Escape')
   await page.getByLabel('English', { exact: true }).fill('Far away')
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   await fake(page, (s) => s.boundary(4))
-  await expect(page.locator('.pair-en.is-spoken')).toHaveText('away')
   await expect(page.locator('.pair-ipa .is-spoken')).toHaveText('əˈweɪ')
+  await expect(page.locator('.pair-en.is-spoken')).toHaveCount(0)
   await fake(page, (s) => s.finish())
   await expect(page.locator('.is-spoken, .is-spoken-sentence')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
@@ -117,4 +120,15 @@ test('a chosen voice is used and remembered', async ({ page }) => {
   await page.getByLabel('English', { exact: true }).fill('Hello.')
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   expect(await fake(page, (s) => s.spoken.at(-1)?.voice)).toBe('Google UK English Female')
+})
+
+test('says the pronunciation picked and an intrusive r', async ({ page }) => {
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('switch', { name: 'Intrusive r' }).click()
+  await page.keyboard.press('Escape')
+  await page.getByLabel('English', { exact: true }).fill('I read your idea and law and order.')
+  await page.locator('.w-variant', { hasText: 'riːd' }).click()
+  await page.getByRole('button', { name: 'red', exact: true }).click()
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  expect(await fake(page, (s) => s.spoken.at(-1)?.text)).toBe('I red your idear and lawr and order.')
 })

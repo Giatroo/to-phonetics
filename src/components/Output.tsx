@@ -72,17 +72,28 @@ export function Output({ results, showEnglish, onChoose, progress = null }: Prop
     setPicker({ word, left: rect.left - box.left, top: rect.bottom - box.top + 6 })
   }
 
+  // Selecting across words copies only their IPA, space-separated (the English above can't be selected).
+  const copyIpaOnly = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const selection = window.getSelection()
+    if (!selection || selection.isCollapsed) return
+    const pairs = [...e.currentTarget.querySelectorAll('.pair')].filter((p) => selection.containsNode(p, true))
+    if (!pairs.length) return
+    e.clipboardData.setData('text/plain', pairs.map((p) => p.querySelector('.pair-ipa')?.textContent ?? '').join(' '))
+    e.preventDefault()
+  }
+
   const body = showEnglish ? (
-    <div className="ipa ipa-interlinear">
+    <div className="ipa ipa-interlinear" onCopy={copyIpaOnly}>
       {results.map((r, i) => {
         if (r.kind === 'gap') {
           return r.text.includes('\n') ? <span key={i} className="line-break" /> : null
         }
         const next = results[i + 1]
-        const tail = next?.kind === 'gap' ? next.text.replace(/\s/g, '') : ''
+        // The gap's IPA, not its text: it carries linking marks (‿).
+        const tail = next?.kind === 'gap' ? next.ipa.replace(/\s/g, '') : ''
         return (
           <span key={i} className="pair">
-            <span className={`pair-en${spoken(i)}`}>{r.text}</span>
+            <span className="pair-en">{r.text}</span>
             <span className="pair-ipa">
               <Word word={r} spoken={spoken(i)} onPick={openPicker} />
               {tail}

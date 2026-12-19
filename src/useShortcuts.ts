@@ -6,6 +6,8 @@ const CONTROLS = 'button, a[href], summary, [role="button"], [role="switch"], [r
 /** Text boxes and other fields take keys for themselves; buttons take Enter and Space. */
 export function focusKind(target: EventTarget | null): FocusKind {
   if (!(target instanceof HTMLElement)) return 'other'
+  // A slider only takes arrow keys, so letters still work as shortcuts there.
+  if (target instanceof HTMLInputElement && target.type === 'range') return 'control'
   if (target.isContentEditable || target.closest('input, textarea, select')) return 'editable'
   if (target.closest(CONTROLS)) return 'control'
   return 'other'

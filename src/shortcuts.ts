@@ -12,7 +12,8 @@ export type ActionId =
   | 'copyIpa'
   | 'clearText'
   | 'toggleEnglishAbove'
-  | 'cycleSpeed'
+  | 'speedUp'
+  | 'speedDown'
   | 'showHelp'
 
 export const ACTIONS: readonly { id: ActionId; label: string }[] = [
@@ -24,7 +25,8 @@ export const ACTIONS: readonly { id: ActionId; label: string }[] = [
   { id: 'copyIpa', label: 'Copy IPA' },
   { id: 'clearText', label: 'Clear text' },
   { id: 'toggleEnglishAbove', label: 'English words above IPA' },
-  { id: 'cycleSpeed', label: 'Change reading speed' },
+  { id: 'speedUp', label: 'Read faster' },
+  { id: 'speedDown', label: 'Read slower' },
   { id: 'showHelp', label: 'Show keyboard shortcuts' },
 ]
 
@@ -40,7 +42,8 @@ export const DEFAULT_BINDINGS: Bindings = {
   copyIpa: 'c',
   clearText: 'Delete',
   toggleEnglishAbove: 'e',
-  cycleSpeed: 's',
+  speedUp: '+',
+  speedDown: '-',
   showHelp: '?',
 }
 
@@ -52,12 +55,13 @@ export interface ShortcutSettings {
 
 export const DEFAULT_SHORTCUTS: ShortcutSettings = { enabled: true, bindings: {} }
 
-export const RATES = [0.75, 1, 1.25] as const
+export const RATES = [0.5, 0.75, 1, 1.25, 1.5] as const
 
-/** The next reading speed after `rate`, wrapping round. */
-export const nextRate = (rate: number): number => {
+/** The reading speed one step faster (+1) or slower (-1) than `rate`, stopping at the ends. */
+export const stepRate = (rate: number, step: 1 | -1): number => {
   const i = RATES.findIndex((r) => r === rate)
-  return i === -1 ? 1 : RATES[(i + 1) % RATES.length]
+  if (i === -1) return 1
+  return RATES[Math.max(0, Math.min(RATES.length - 1, i + step))]
 }
 
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'OS', 'CapsLock', 'Fn', 'FnLock', 'Hyper', 'Super', 'NumLock', 'ScrollLock'])

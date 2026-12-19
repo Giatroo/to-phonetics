@@ -32,6 +32,9 @@ export interface SpeakOptions {
   onProgress?: (progress: SpeechProgress) => void
 }
 
+/** How long to wait for a word boundary before highlighting the whole sentence. */
+export const SENTENCE_FALLBACK_MS = 1000
+
 // Bumped by every speak and stop, so events from cancelled utterances are ignored.
 let session = 0
 
@@ -53,9 +56,15 @@ export function speak(text: string, { accent, rate, voiceURI, onEnd, onProgress 
     utterance.lang = LANG[accent]
     if (voice) utterance.voice = voice
     utterance.rate = rate
-    utterance.onstart = live(() => onProgress?.({ sentence: range, word: null }))
+    // Voices that report words do so right away; only light up the whole sentence for those that don't.
+    let wordSeen = false
+    utterance.onstart = live(() => {
+      setTimeout(live(() => wordSeen || onProgress?.({ sentence: range, word: null })), SENTENCE_FALLBACK_MS)
+    })
     utterance.onboundary = (e: SpeechSynthesisEvent) => {
-      if (id === session && e.name === 'word') onProgress?.({ sentence: range, word: sentence.start + e.charIndex })
+      if (id !== session || e.name !== 'word') return
+      wordSeen = true
+      onProgress?.({ sentence: range, word: sentence.start + e.charIndex })
     }
     if (i === sentences.length - 1) {
       utterance.onend = live(onEnd)

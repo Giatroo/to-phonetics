@@ -125,6 +125,8 @@ async function main(): Promise<void> {
   await mkdir(OUT_DIR, { recursive: true })
   await writeFile(join(OUT_DIR, 'us.json'), JSON.stringify(sorted(us)))
   await writeFile(join(OUT_DIR, 'uk.json'), JSON.stringify(sorted(uk)))
+  // Britfone's word list doubles as a list of common words: respelling for the voice only uses these.
+  await writeFile(join(OUT_DIR, 'common.json'), JSON.stringify([...britfone.keys()].filter((w) => /^[a-z]+$/.test(w)).sort()))
 
   console.log(`us.json: ${us.size} words (CMUdict)`)
   console.log(`uk.json: ${uk.size} words (Britfone ${britfone.size}, ipa-dict en_UK ${ipaDict.size})`)

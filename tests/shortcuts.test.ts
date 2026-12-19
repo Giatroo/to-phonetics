@@ -3,7 +3,7 @@ import {
   DEFAULT_BINDINGS,
   formatKey,
   matchShortcut,
-  nextRate,
+  stepRate,
   normaliseKey,
   rebind,
   resolveBindings,
@@ -137,11 +137,13 @@ describe('rebind', () => {
   })
 })
 
-describe('nextRate', () => {
-  it('cycles through the reading speeds', () => {
-    expect(nextRate(0.75)).toBe(1)
-    expect(nextRate(1)).toBe(1.25)
-    expect(nextRate(1.25)).toBe(0.75)
-    expect(nextRate(2)).toBe(1)
+describe('stepRate', () => {
+  it('steps through 0.5× to 1.5× and stops at the ends', () => {
+    expect(stepRate(1, 1)).toBe(1.25)
+    expect(stepRate(1.25, 1)).toBe(1.5)
+    expect(stepRate(1.5, 1)).toBe(1.5)
+    expect(stepRate(0.75, -1)).toBe(0.5)
+    expect(stepRate(0.5, -1)).toBe(0.5)
+    expect(stepRate(2, 1)).toBe(1)
   })
 })

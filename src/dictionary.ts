@@ -37,3 +37,22 @@ export function useDictionary(accent: Accent): DictionaryState {
   }, [accent])
   return loaded?.accent === accent ? loaded.state : { status: 'loading' }
 }
+
+let common: Promise<Set<string>> | null = null
+
+/** Common English words (from Britfone), loaded once; empty until they arrive or if they can't load. */
+export function useCommonWords(): ReadonlySet<string> | undefined {
+  const [words, setWords] = useState<ReadonlySet<string>>()
+  useEffect(() => {
+    common ??= fetch(`${import.meta.env.BASE_URL}dict/common.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<string[]>) : []))
+      .then((list) => new Set(list))
+      .catch(() => new Set<string>())
+    let current = true
+    void common.then((set) => current && setWords(set))
+    return () => {
+      current = false
+    }
+  }, [])
+  return words
+}

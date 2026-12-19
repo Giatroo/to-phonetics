@@ -2,15 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DrawerTransition } from './components/DrawerTransition.tsx'
 import { Output } from './components/Output.tsx'
 import { SettingsDrawer } from './components/SettingsDrawer.tsx'
+import { SpeedSlider } from './components/SpeedSlider.tsx'
 import { ShortcutHelp } from './components/ShortcutHelp.tsx'
 import { CopyIcon, CloseIcon, PlayIcon, SettingsIcon, StopIcon, UKFlag, USFlag } from './components/icons.tsx'
 import { transcribe, type Accent, type Result } from './core/transcribe.ts'
-import { useDictionary } from './dictionary.ts'
+import { useCommonWords, useDictionary } from './dictionary.ts'
 import { guessPronunciations } from './fallback/espeak.ts'
 import { useSettings } from './settings.ts'
-import { nextRate, withKey } from './shortcuts.ts'
+import { formatKey, stepRate, withKey } from './shortcuts.ts'
 import { speak, speechSupported, stopSpeaking, type SpeechProgress } from './speech.ts'
 import { useTagger } from './tagger.ts'
+import { spokenText } from './core/spoken.ts'
 import { applyTheme } from './themes.ts'
 import { useShortcuts } from './useShortcuts.ts'
 
@@ -42,6 +44,7 @@ export default function App() {
   const [helpOpen, setHelpOpen] = useState(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
   const dictionary = useDictionary(settings.accent)
+  const commonWords = useCommonWords()
   const [guesses, setGuesses] = useState<Record<Accent, Record<string, string>>>({ uk: {}, us: {} })
   const accentGuesses = guesses[settings.accent]
   const tagger = useTagger(settings.sentenceContext)
@@ -93,12 +96,17 @@ export default function App() {
 
   const togglePlay = () => {
     if (speaking) return stop()
+    if (dictionary.status !== 'ready') return
     setSpeaking(true)
-    speak(text, {
+    // Respelt where needed so the voice says what the transcription shows; progress maps back to the typed text.
+    const spoken = spokenText(results, dictionary.dict, settings.choices[settings.accent], commonWords)
+    const back = (i: number) => spoken.toOriginal[Math.min(i, spoken.toOriginal.length - 1)]
+    speak(spoken.text, {
       accent: settings.accent,
       rate: settings.rate,
       voiceURI: settings.voice[settings.accent],
-      onProgress: setProgress,
+      onProgress: (p) =>
+        setProgress({ sentence: { start: back(p.sentence.start), end: back(p.sentence.end) }, word: p.word === null ? null : back(p.word) }),
       onEnd: () => {
         setSpeaking(false)
         setProgress(null)
@@ -110,6 +118,21 @@ export default function App() {
   const editText = (value: string) => {
     if (speaking) stop()
     setText(value)
+    setCleared(null)
+  }
+
+  // Clearing keeps the old text until the next edit, so an accidental clear can be undone.
+  const [cleared, setCleared] = useState<string | null>(null)
+  const clearText = () => {
+    if (!text) return
+    editText('')
+    setCleared(text)
+  }
+  const undoClear = () => {
+    if (cleared === null) return
+    setText(cleared)
+    setCleared(null)
+    textRef.current?.focus()
   }
 
   const copy = async () => {
@@ -143,9 +166,10 @@ export default function App() {
           copyIpa: () => {
             if (results.length) copy().catch((error: unknown) => console.warn('Could not copy IPA', error))
           },
-          clearText: () => editText(''),
+          clearText,
           toggleEnglishAbove: () => update({ showEnglish: !settings.showEnglish }),
-          cycleSpeed: () => update({ rate: nextRate(settings.rate) }),
+          speedUp: () => update({ rate: stepRate(settings.rate, 1) }),
+          speedDown: () => update({ rate: stepRate(settings.rate, -1) }),
           showHelp,
         },
   )
@@ -190,8 +214,15 @@ export default function App() {
             onChange={(e) => editText(e.target.value)}
           />
           <footer className="panel-foot">
-            <span>{text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}</span>
-            <button type="button" className="icon-button" aria-label="Clear text" title={withKey('Clear text', keys.clearText)} onClick={() => editText('')} disabled={!text}>
+            {cleared !== null ? (
+              <span className="undo" role="status">
+                Text cleared.{' '}
+                <button type="button" className="text-link" onClick={undoClear}>Undo</button>
+              </span>
+            ) : (
+              <span>{text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}</span>
+            )}
+            <button type="button" className="icon-button" aria-label="Clear text" title={withKey('Clear text', keys.clearText)} onClick={clearText} disabled={!text}>
               <CloseIcon />
             </button>
           </footer>
@@ -206,6 +237,13 @@ export default function App() {
           {dictionary.status === 'error' && <p className="status" role="alert">{dictionary.message}</p>}
           <footer className="panel-foot panel-foot-end">
             {copied && <span role="status">Copied</span>}
+            {speechSupported() && (
+              <SpeedSlider
+                rate={settings.rate}
+                onChange={(rate) => update({ rate })}
+                title={`Reading speed (${[keys.speedDown, keys.speedUp].filter(Boolean).map(formatKey).join(' / ') || 'no keys'})`}
+              />
+            )}
             {speechSupported() && (
               <button type="button" className="icon-button" aria-label={speaking ? 'Stop' : 'Play'} title={withKey(speaking ? 'Stop' : 'Play', keys.playStop)} onClick={togglePlay} disabled={!text.trim()}>
                 {speaking ? <StopIcon /> : <PlayIcon />}

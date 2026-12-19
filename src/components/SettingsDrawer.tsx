@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import type { PhoneticOptions } from '../core/transcribe.ts'
 import type { Settings } from '../settings.ts'
-import { getTheme, THEMES } from '../themes.ts'
 import { CloseIcon } from './icons.tsx'
-import { RATES } from '../shortcuts.ts'
+import { ThemePicker } from './ThemePicker.tsx'
+import { SpeedSlider } from './SpeedSlider.tsx'
 import { ShortcutsSection } from './ShortcutsSection.tsx'
 import { Switch } from './Switch.tsx'
 import { VoiceSetting } from './VoiceSetting.tsx'
@@ -47,22 +47,8 @@ export function SettingsDrawer({ settings, onChange, onClose }: Props) {
         </div>
 
         <section>
-          <h3>
-            <label htmlFor="theme-select">Theme</label>
-          </h3>
-          <div className="select">
-            <select id="theme-select" value={getTheme(settings.theme).id} onChange={(e) => onChange({ theme: e.target.value })}>
-              {(['light', 'dark'] as const).map((scheme) => (
-                <optgroup key={scheme} label={scheme === 'light' ? 'Light' : 'Dark'}>
-                  {THEMES.filter((t) => t.scheme === scheme).map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </div>
+          <h3>Theme</h3>
+          <ThemePicker value={settings.theme} onChange={(theme) => onChange({ theme })} />
         </section>
 
         <section>
@@ -91,13 +77,7 @@ export function SettingsDrawer({ settings, onChange, onClose }: Props) {
 
         <section>
           <h3>Reading speed</h3>
-          <div className="segmented" role="group" aria-label="Reading speed">
-            {RATES.map((r) => (
-              <button key={r} type="button" aria-pressed={settings.rate === r} onClick={() => onChange({ rate: r })}>
-                {r}×
-              </button>
-            ))}
-          </div>
+          <SpeedSlider rate={settings.rate} onChange={(rate) => onChange({ rate })} />
         </section>
 
         <VoiceSetting settings={settings} onChange={onChange} />
