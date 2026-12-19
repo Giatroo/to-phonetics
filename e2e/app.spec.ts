@@ -258,4 +258,6 @@ test('theme picker shows colour previews and works from the keyboard', async ({ 
   await page.keyboard.press('Enter')
   await expect(picker).toContainText('Dracula')
   await expect(page.locator('html')).toHaveCSS('--bg', '#282A36')
+  // The phone's system bars follow the theme.
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#282A36')
 })
