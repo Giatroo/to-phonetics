@@ -23,6 +23,17 @@ test('picks another pronunciation for a word', async ({ page }) => {
   await expect(output(page)).toHaveText('aɪ red ɪt')
 })
 
+test('lets the sentence choose a pronunciation, unless turned off', async ({ page }) => {
+  await page.getByLabel('English', { exact: true }).fill('I object to it. I read it yesterday.')
+  await expect(output(page)).toContainText('əbˈdʒekt')
+  await expect(output(page)).toContainText('red')
+  await expect(page.getByRole('button', { name: 'red' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('switch', { name: 'Use sentence context' }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'riːd' })).toBeVisible()
+})
+
 test('guesses words missing from the dictionary', async ({ page }) => {
   await page.getByLabel('English', { exact: true }).fill('quizzified')
   await expect(page.locator('.w-guess')).toHaveText('ˈkwɪzɪfaɪd', { timeout: 30_000 })

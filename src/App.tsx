@@ -8,6 +8,7 @@ import { useDictionary } from './dictionary.ts'
 import { guessPronunciations } from './fallback/espeak.ts'
 import { useSettings } from './settings.ts'
 import { speak, speechSupported, stopSpeaking, type SpeechProgress } from './speech.ts'
+import { useTagger } from './tagger.ts'
 import { applyTheme } from './themes.ts'
 
 const MAX_CHARS = 5000
@@ -38,6 +39,7 @@ export default function App() {
   const dictionary = useDictionary(settings.accent)
   const [guesses, setGuesses] = useState<Record<Accent, Record<string, string>>>({ uk: {}, us: {} })
   const accentGuesses = guesses[settings.accent]
+  const tagger = useTagger(settings.sentenceContext)
 
   useEffect(() => applyTheme(settings.theme), [settings.theme])
   useEffect(() => stopSpeaking, [])
@@ -45,9 +47,17 @@ export default function App() {
   const results = useMemo(
     () =>
       dictionary.status === 'ready'
-        ? transcribe(text, dictionary.dict, settings.accent, settings.phonetics, settings.choices[settings.accent], accentGuesses)
+        ? transcribe(
+            text,
+            dictionary.dict,
+            settings.accent,
+            settings.phonetics,
+            settings.choices[settings.accent],
+            accentGuesses,
+            settings.sentenceContext ? { tagger } : undefined,
+          )
         : [],
-    [text, dictionary, settings.accent, settings.phonetics, settings.choices, accentGuesses],
+    [text, dictionary, settings.accent, settings.phonetics, settings.choices, accentGuesses, settings.sentenceContext, tagger],
   )
 
   // Ask eSpeak NG for words the dictionary lacks, once typing pauses.

@@ -10,6 +10,8 @@ export interface Settings {
   /** Read-aloud voice per accent, by voiceURI; empty picks the most natural one available. */
   voice: Record<Accent, string>
   phonetics: PhoneticOptions
+  /** Let the sentence pick the pronunciation of words like read, object, live. */
+  sentenceContext: boolean
   /** Chosen pronunciation per word, per accent */
   choices: Record<Accent, Record<string, number>>
 }
@@ -21,6 +23,7 @@ export const DEFAULT_SETTINGS: Settings = {
   rate: 1,
   voice: { uk: '', us: '' },
   phonetics: { linkingR: true, intrusiveR: false, weakForms: false, linkingMarks: false, flapping: false },
+  sentenceContext: true,
   choices: { uk: {}, us: {} },
 }
 
