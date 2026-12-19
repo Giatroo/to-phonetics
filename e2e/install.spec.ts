@@ -33,3 +33,17 @@ test('both text boxes fit on a phone screen', async ({ page }) => {
     expect(box!.y + box!.height).toBeLessThan(664)
   }
 })
+
+test('on a phone the header keeps Settings on the right and the accent switch in Settings', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 })
+  await page.goto('/')
+  await expect(page.getByRole('banner').getByRole('group', { name: 'Accent' })).toBeHidden()
+  const settings = await page.getByRole('button', { name: 'Settings' }).boundingBox()
+  const heading = await page.getByRole('heading', { level: 1 }).boundingBox()
+  expect(settings!.x + settings!.width).toBeGreaterThan(390 - 24)
+  expect(Math.abs(settings!.y + settings!.height / 2 - (heading!.y + heading!.height / 2))).toBeLessThan(4)
+
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'American', exact: true }).click()
+  await expect(page.getByText('IPA · American')).toBeVisible()
+})
