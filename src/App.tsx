@@ -179,7 +179,7 @@ export default function App() {
           <span>/tə fəˈnetɪks/</span>
         </h1>
         <div className="top-actions">
-          <AccentToggle value={settings.accent} title={withKey('Switch accent', keys.toggleAccent)} onChange={(accent) => update({ accent })} />
+          <AccentToggle className="top-accent" value={settings.accent} title={withKey('Switch accent', keys.toggleAccent)} onChange={(accent) => update({ accent })} />
           <button
             type="button"
             ref={settingsButton}
