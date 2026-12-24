@@ -27,8 +27,10 @@ browser.
 | Accent | Source | Licence |
 | --- | --- | --- |
 | American | [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), converted from ARPAbet | BSD-style |
+| American | [Misaki](https://github.com/hexgrad/misaki) `us_gold`, `us_silver`, for words CMUdict lacks or gets wrong (`scripts/lib/cmudict-errors.ts`) | Apache-2.0 |
 | British | [Britfone](https://github.com/JoseLlarena/Britfone) (preferred where it has the word) | MIT |
-| British | [ipa-dict en_UK](https://github.com/open-dict-data/ipa-dict) | GPL-3.0 |
+| British | [Misaki](https://github.com/hexgrad/misaki) `gb_gold`, then `gb_silver` | Apache-2.0 |
+| British | [ipa-dict en_UK](https://github.com/open-dict-data/ipa-dict), only for words none of the others have: many entries are machine-generated and some are wrong | GPL-3.0 |
 
 British output uses traditional (Gimson) symbols: /e/, /eə/, /r/, /əʊ/.
 American output is broad General American without length marks: /ɛ/, /ɝ/, /ɚ/, /oʊ/.
@@ -37,7 +39,7 @@ words have none, and secondary stress is shown only before the primary.
 
 ## Unknown words
 
-Words missing from both dictionaries are sent to [eSpeak NG](https://github.com/espeak-ng/espeak-ng)
+Words missing from every list are sent to [eSpeak NG](https://github.com/espeak-ng/espeak-ng)
 (via the `espeak-ng` WebAssembly package, GPL-3.0) and shown as a dashed guess.
 The engine is about 18 MB and is downloaded the first time it is needed.
 

@@ -15,6 +15,10 @@ export interface UkParseOptions {
 
 const RENAME: Record<string, string> = {
   'ɛ': 'e', 'ɛə': 'eə', 'ɛː': 'eə', 'ɹ': 'r', 'g': 'ɡ', 't͡ʃ': 'tʃ', 'd͡ʒ': 'dʒ',
+  // NEAR (beer) and the end of "anaemia": Britfone writes both ɪə
+  'iə': 'ɪə',
+  // eSpeak NG's plain a is the TRAP vowel
+  'a': 'æ',
   // Long vowels some entries write without the length mark
   'ɔ': 'ɔː', 'ɑ': 'ɑː', 'ɜ': 'ɜː',
   // eSpeak NG extras: reduced i (roses) and the flap, shown in citation form

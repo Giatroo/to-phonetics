@@ -41,6 +41,18 @@ const GOLDEN: [word: string, uk: string, us: string][] = [
   ['apply', 'əˈplaɪ', 'əˈplaɪ'],
   ['astonish', 'əˈstɒnɪʃ', 'əˈstɑnɪʃ'],
   ['outstanding', 'ˌaʊtˈstændɪŋ', 'ˌaʊtˈstændɪŋ'],
+  // Lesser-known words that one of the sources gets wrong
+  ['chimaera', 'kaɪˈmɪərə', 'kaɪˈmɪrə'],
+  ['chimera', 'kaɪˈmɪərə', 'kaɪˈmɪrə'],
+  ['malachite', 'ˈmæləkaɪt', 'ˈmæləkaɪt'],
+  ['cichlid', 'ˈsɪklɪd', 'ˈsɪkləd'],
+  ['baguette', 'bæˈɡet', 'ˌbæˈɡɛt'],
+  ['chenille', 'ʃəˈniːl', 'ʃəˈnil'],
+  ['thyme', 'taɪm', 'taɪm'],
+  ['viscount', 'ˈvaɪkaʊnt', 'ˈvaɪkaʊnt'],
+  ['aches', 'eɪks', 'eɪks'],
+  ['beer', 'bɪə', 'bɪr'],
+  ['pedantry', 'ˈpedəntri', 'ˈpɛdəntri'],
 ]
 
 // Words that must keep more than one pronunciation.
