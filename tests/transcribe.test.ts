@@ -32,6 +32,14 @@ describe('transcribe', () => {
     expect(word).toMatchObject({ kind: 'word', status: 'missing', ipa: '', variants: [] })
   })
 
+  it('derives plurals of listed words, but not from words that merely end in s', () => {
+    expect(transcribe('dogs books', UK, 'uk').filter((r) => r.kind === 'word')).toMatchObject([
+      { status: 'derived', ipa: 'dɒɡz' }, { status: 'derived', ipa: 'bʊks' },
+    ])
+    expect(transcribe('orders atis yous', UK, 'uk').filter((r) => r.kind === 'word').map((r) => r.status))
+      .toEqual(['derived', 'missing', 'missing'])
+  })
+
   it('derives possessives', () => {
     const [word] = transcribe("dog's", UK, 'uk')
     expect(word).toMatchObject({ status: 'derived', ipa: 'dɒɡz' })

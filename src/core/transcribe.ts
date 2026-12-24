@@ -100,6 +100,11 @@ export function lookup(word: string, dict: Dictionary): { variants: string[]; st
     const base = dict[key.slice(0, -1)]
     if (base?.length) return { variants: [...base], status: 'derived' }
   }
+  // Plurals and -s verbs of listed words (chimaeras), but not words that merely end in s (class, bogus, axis)
+  if (/^[a-z]{3,}s$/.test(key) && !/[sui]s$/.test(key)) {
+    const base = dict[key.slice(0, -1)]
+    if (base?.length) return { variants: base.map(sSuffix), status: 'derived' }
+  }
   if (key.includes('-')) {
     const parts = key.split('-').map((part) => dict[part]?.[0])
     if (parts.every(Boolean)) return { variants: [parts.join(' ')], status: 'derived' }
