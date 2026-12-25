@@ -117,6 +117,8 @@ const PAST_CUES = set('yesterday ago last earlier previously formerly already')
 const PRESENT_CUES = set('every usually often sometimes now nowadays currently each daily regularly generally normally typically rarely seldom tomorrow')
 /** Verbs whose past is spelt like the present, so their tags say nothing about tense. */
 const SAME_FORMS = set('read put set cut let hit hurt shut cost quit spread bet burst cast split upset bid rid shed')
+/** Words that start another clause, which may have its own tense. */
+const CONJUNCTIONS = set('and but or so because while whereas although though')
 const THIRD_PERSON = set('he she it this that someone somebody everyone everybody nobody one')
 
 /** Tense an auxiliary gives the verb after it. */
@@ -161,17 +163,27 @@ function readTense(c: Ctx): 'past' | 'present' | undefined {
     return 'past'
   }
 
-  // Other words in the sentence: time words and the tense of other verbs.
+  // Other words in the sentence. When they disagree (I read it yesterday, and I will read it again tomorrow), only those in the same clause.
+  let start = i
+  while (start > 0 && !CONJUNCTIONS.has(words[start].key)) start--
+  let end = i + 1
+  while (end < words.length && !CONJUNCTIONS.has(words[end].key)) end++
+  return tenseCues(words, i, 0, words.length) ?? tenseCues(words, i, start, end)
+}
+
+/** The tense that time words and other verbs from start to end agree on, if they do. */
+function tenseCues(words: readonly Word[], i: number, start: number, end: number): 'past' | 'present' | undefined {
   let past = 0
   let present = 0
-  words.forEach((w, k) => {
-    if (k === i) return
+  for (let k = start; k < end; k++) {
+    if (k === i) continue
+    const w = words[k]
     if (PAST_CUES.has(w.key)) past++
     if (PRESENT_CUES.has(w.key)) present++
-    if (!w.tags.has('Verb') || SAME_FORMS.has(w.key)) return
+    if (!w.tags.has('Verb') || SAME_FORMS.has(w.key)) continue
     if (w.tags.has('PastTense') && !w.tags.has('Infinitive')) past++
     else if (w.tags.has('PresentTense') && !w.tags.has('Infinitive') && !w.tags.has('Modal')) present++
-  })
+  }
   if (past && !present) return 'past'
   if (present && !past) return 'present'
   return undefined
