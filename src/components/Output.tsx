@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Result, WordResult } from '../core/transcribe.ts'
-import { highlightFor, type SpeechProgress } from '../core/reading.ts'
+import { spokenWord } from '../core/reading.ts'
 
 interface Props {
   results: Result[]
   showEnglish: boolean
   onChoose: (key: string, choice: number) => void
-  /** Reading-aloud position, to highlight the word being spoken. */
-  progress?: SpeechProgress | null
+  /** Offset in the text of the word being read aloud, to highlight it. */
+  spokenAt?: number | null
 }
 
 interface Picker {
@@ -43,12 +43,10 @@ function Word({ word, spoken = '', onPick }: { word: WordResult; spoken?: string
   return <span className={`w${spoken}`}>{word.ipa}</span>
 }
 
-export function Output({ results, showEnglish, onChoose, progress = null }: Props) {
+export function Output({ results, showEnglish, onChoose, spokenAt = null }: Props) {
   const [picker, setPicker] = useState<Picker | null>(null)
-  const highlight = useMemo(() => highlightFor(results, progress), [results, progress])
-  /** Extra class for a word being read aloud: the word itself, or its sentence when the voice reports no words. */
-  const spoken = (i: number): string =>
-    i === highlight.word ? ' is-spoken' : highlight.sentence.has(i) ? ' is-spoken-sentence' : ''
+  const highlighted = useMemo(() => spokenWord(results, spokenAt), [results, spokenAt])
+  const spoken = (i: number): string => (i === highlighted ? ' is-spoken' : '')
   const boxRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {

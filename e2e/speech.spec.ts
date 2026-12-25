@@ -74,22 +74,47 @@ test('reads aloud with the most natural voice, highlighting the word being spoke
     { text: 'Then we left.', voice: 'Microsoft Sonia Online (Natural) - English (United Kingdom)' },
   ])
 
-  // A voice that reports words does so at once: the sentence isn't lit up meanwhile.
-  await page.waitForTimeout(300)
-  await expect(page.locator('.is-spoken-sentence')).toHaveCount(0)
-  // A voice that reports no words gets the sentence faintly highlighted, after a second.
-  await expect(page.locator('.is-spoken-sentence')).toHaveText(['aɪ', 'riːd', 'ɪt'])
   await fake(page, (s) => s.boundary(2))
   await expect(page.locator('.is-spoken')).toHaveText('riːd')
-  await expect(page.locator('.is-spoken-sentence')).toHaveCount(0)
 
   await fake(page, (s) => s.finish())
   await fake(page, (s) => s.boundary(5))
   await expect(page.locator('.is-spoken')).toHaveText('wiː')
 
   await page.getByRole('button', { name: 'Stop', exact: true }).click()
-  await expect(page.locator('.is-spoken, .is-spoken-sentence')).toHaveCount(0)
+  await expect(page.locator('.is-spoken')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+})
+
+test('follows a voice that reports no words by estimating, one word at a time', async ({ page }) => {
+  // The page's clock stands still unless the test moves it.
+  await page.clock.install()
+  await page.getByLabel('English', { exact: true }).fill('I read it slowly. Then we left.')
+  await expect(page.locator('.output')).toContainText('sləʊli')
+  await page.clock.pauseAt(Date.now() + 60_000)
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  const spoken = page.locator('.is-spoken')
+  await expect(spoken).toHaveCount(0)
+
+  const seen: string[] = []
+  for (let ms = 0; ms < 2000; ms += 100) {
+    await page.clock.runFor(100)
+    const now = (await spoken.allTextContents()).join(' ')
+    if (now && now !== seen.at(-1)) seen.push(now)
+  }
+  // The first moments pass while waiting for the voice to report a word; then it moves word by word and stays on the last.
+  expect(seen).toEqual(['riːd', 'ɪt', 'ˈsləʊli'])
+
+  // Now known not to report words: the next sentence is followed from its first word.
+  await fake(page, (s) => s.finish())
+  await page.clock.runFor(20)
+  await expect(spoken).toHaveText('ðen')
+  // A real report wins over the estimate.
+  await fake(page, (s) => s.boundary(8))
+  await page.clock.runFor(200)
+  await expect(spoken).toHaveText('left')
+  await fake(page, (s) => s.finish())
+  await expect(spoken).toHaveCount(0)
 })
 
 test('highlights only the IPA when English is shown above, and clears when reading ends', async ({ page }) => {
@@ -102,7 +127,7 @@ test('highlights only the IPA when English is shown above, and clears when readi
   await expect(page.locator('.pair-ipa .is-spoken')).toHaveText('əˈweɪ')
   await expect(page.locator('.pair-en.is-spoken')).toHaveCount(0)
   await fake(page, (s) => s.finish())
-  await expect(page.locator('.is-spoken, .is-spoken-sentence')).toHaveCount(0)
+  await expect(page.locator('.is-spoken')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
 })
 
@@ -118,6 +143,8 @@ test('a chosen voice is used and remembered', async ({ page }) => {
   await select.selectOption({ label: 'Google UK English Female' })
   await page.reload()
   await page.getByLabel('English', { exact: true }).fill('Hello.')
+  // Play does nothing until the dictionary has loaded.
+  await expect(page.locator('.output')).toContainText('ləʊ')
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   expect(await fake(page, (s) => s.spoken.at(-1)?.voice)).toBe('Google UK English Female')
 })

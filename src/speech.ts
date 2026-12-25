@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { LANG, pickVoice, splitSentences, type SpeechProgress } from './core/reading.ts'
+import { estimateTiming, LANG, pickVoice, splitSentences } from './core/reading.ts'
 import type { Accent } from './core/transcribe.ts'
 
-export { voicesFor, type SpeechProgress } from './core/reading.ts'
+export { voicesFor } from './core/reading.ts'
 
 export const speechSupported = (): boolean => typeof window !== 'undefined' && 'speechSynthesis' in window
 
@@ -29,11 +29,18 @@ export interface SpeakOptions {
   /** A voice's voiceURI; empty picks the most natural voice. */
   voiceURI?: string
   onEnd: () => void
-  onProgress?: (progress: SpeechProgress) => void
+  /** Called with the offset in the text of each word as it is said. */
+  onWord?: (offset: number) => void
 }
 
-/** How long to wait for a word boundary before highlighting the whole sentence. */
-export const SENTENCE_FALLBACK_MS = 1000
+/** How long to wait for a voice to report its first word before estimating the timing instead. */
+const ESTIMATE_AFTER_MS = 400
+
+/**
+ * How slowly each voice that doesn't report words speaks, compared with the
+ * estimate: learnt from the sentences it has read, so the highlight keeps up.
+ */
+const pace = new Map<string, number>()
 
 // Bumped by every speak and stop, so events from cancelled utterances are ignored.
 let session = 0
@@ -42,7 +49,7 @@ let session = 0
  * Read text aloud in the accent's voice, one sentence per utterance:
  * Chrome cuts off utterances that run longer than about 14 seconds.
  */
-export function speak(text: string, { accent, rate, voiceURI, onEnd, onProgress }: SpeakOptions): void {
+export function speak(text: string, { accent, rate, voiceURI, onEnd, onWord }: SpeakOptions): void {
   const synth = window.speechSynthesis
   const id = ++session
   synth.cancel()
@@ -52,24 +59,51 @@ export function speak(text: string, { accent, rate, voiceURI, onEnd, onProgress 
   const live = (fn: () => void) => () => id === session && fn()
   sentences.forEach((sentence, i) => {
     const utterance = new SpeechSynthesisUtterance(sentence.text)
-    const range = { start: sentence.start, end: sentence.start + sentence.text.length }
     utterance.lang = LANG[accent]
     if (voice) utterance.voice = voice
     utterance.rate = rate
-    // Voices that report words do so right away; only light up the whole sentence for those that don't.
-    let wordSeen = false
+
+    const voiceKey = voice?.voiceURI ?? ''
+    const { words, total } = estimateTiming(sentence.text)
+    let reportsWords = false
+    let startedAt = 0
+    let timers: ReturnType<typeof setTimeout>[] = []
+    const stopEstimate = () => {
+      timers.forEach(clearTimeout)
+      timers = []
+    }
     utterance.onstart = live(() => {
-      setTimeout(live(() => wordSeen || onProgress?.({ sentence: range, word: null })), SENTENCE_FALLBACK_MS)
+      startedAt = performance.now()
+      const known = pace.get(voiceKey)
+      // A voice known not to report words needs no waiting to find out.
+      const wait = known === undefined ? ESTIMATE_AFTER_MS : 0
+      const times = words.map((w) => (w.at * (known ?? 1)) / rate)
+      // Begin at the word being said once the wait is over, not at the ones already said.
+      const first = Math.max(0, times.findLastIndex((at) => at <= wait))
+      timers = words.slice(first).map((word, n) =>
+        setTimeout(live(() => onWord?.(sentence.start + word.start)), Math.max(wait, times[first + n])),
+      )
     })
     utterance.onboundary = (e: SpeechSynthesisEvent) => {
       if (id !== session || e.name !== 'word') return
-      wordSeen = true
-      onProgress?.({ sentence: range, word: sentence.start + e.charIndex })
+      reportsWords = true
+      stopEstimate()
+      onWord?.(sentence.start + e.charIndex)
     }
-    if (i === sentences.length - 1) {
-      utterance.onend = live(onEnd)
-      utterance.onerror = live(onEnd)
-    }
+    utterance.onend = live(() => {
+      stopEstimate()
+      if (reportsWords) pace.delete(voiceKey)
+      else if (startedAt && total) {
+        const measured = ((performance.now() - startedAt) * rate) / total
+        // Ignore wild measurements, such as a voice that ends without speaking.
+        pace.set(voiceKey, Math.min(2, Math.max(0.5, measured)))
+      }
+      if (i === sentences.length - 1) onEnd()
+    })
+    utterance.onerror = live(() => {
+      stopEstimate()
+      if (i === sentences.length - 1) onEnd()
+    })
     synth.speak(utterance)
   })
 }

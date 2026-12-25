@@ -11,7 +11,7 @@ import { useCommonWords, useDictionary } from './dictionary.ts'
 import { guessPronunciations } from './fallback/espeak.ts'
 import { useSettings } from './settings.ts'
 import { formatKey, stepRate, withKey } from './shortcuts.ts'
-import { speak, speechSupported, stopSpeaking, type SpeechProgress } from './speech.ts'
+import { speak, speechSupported, stopSpeaking } from './speech.ts'
 import { useTagger } from './tagger.ts'
 import { spokenText } from './core/spoken.ts'
 import { applyTheme } from './themes.ts'
@@ -35,7 +35,8 @@ export default function App() {
     settingsButton.current?.focus()
   }, [])
   const [speaking, setSpeaking] = useState(false)
-  const [progress, setProgress] = useState<SpeechProgress | null>(null)
+  /** Offset in the text of the word being read aloud. */
+  const [spokenAt, setSpokenAt] = useState<number | null>(null)
   const [copied, setCopied] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
@@ -88,25 +89,24 @@ export default function App() {
   const stop = () => {
     stopSpeaking()
     setSpeaking(false)
-    setProgress(null)
+    setSpokenAt(null)
   }
 
   const togglePlay = () => {
     if (speaking) return stop()
     if (dictionary.status !== 'ready') return
     setSpeaking(true)
-    // Respelt where needed so the voice says what the transcription shows; progress maps back to the typed text.
+    // Respelt where needed so the voice says what the transcription shows; offsets map back to the typed text.
     const spoken = spokenText(results, dictionary.dict, settings.choices[settings.accent], commonWords)
     const back = (i: number) => spoken.toOriginal[Math.min(i, spoken.toOriginal.length - 1)]
     speak(spoken.text, {
       accent: settings.accent,
       rate: settings.rate,
       voiceURI: settings.voice[settings.accent],
-      onProgress: (p) =>
-        setProgress({ sentence: { start: back(p.sentence.start), end: back(p.sentence.end) }, word: p.word === null ? null : back(p.word) }),
+      onWord: (offset) => setSpokenAt(back(offset)),
       onEnd: () => {
         setSpeaking(false)
-        setProgress(null)
+        setSpokenAt(null)
       },
     })
   }
@@ -224,7 +224,7 @@ export default function App() {
         <section className="panel">
           <h2 className="panel-label">IPA · {settings.accent === 'uk' ? 'British' : 'American'}</h2>
           {dictionary.status === 'ready' && (
-            <Output results={results} showEnglish={settings.showEnglish} onChoose={choose} progress={progress} />
+            <Output results={results} showEnglish={settings.showEnglish} onChoose={choose} spokenAt={spokenAt} />
           )}
           {dictionary.status === 'loading' && <p className="status">Loading dictionary…</p>}
           {dictionary.status === 'error' && <p className="status" role="alert">{dictionary.message}</p>}

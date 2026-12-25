@@ -74,9 +74,7 @@ button:disabled { cursor: default; opacity: 0.45; }
 .w-missing { color: var(--muted); border-bottom: 2px dotted var(--muted); font-family: var(--text-font); font-size: 0.8em; }
 
 /* Reading aloud: the word being spoken, or faintly its sentence when the voice reports no words. */
-.is-spoken, .is-spoken-sentence { border-radius: 4px; box-shadow: 0 0 0 2px var(--hl); background: var(--hl); transition: background 120ms, box-shadow 120ms; }
-.is-spoken { --hl: color-mix(in srgb, var(--variant) 22%, transparent); }
-.is-spoken-sentence { --hl: color-mix(in srgb, var(--variant) 9%, transparent); }
+.is-spoken { --hl: color-mix(in srgb, var(--variant) 22%, transparent); border-radius: 4px; box-shadow: 0 0 0 2px var(--hl); background: var(--hl); transition: background 120ms, box-shadow 120ms; }
 
 .picker { position: absolute; z-index: 5; min-width: 220px; padding: 6px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); box-shadow: 0 12px 32px rgb(0 0 0 / 0.25); }
 .picker-title { margin: 4px 8px 6px; font-size: 12px; color: var(--muted); }

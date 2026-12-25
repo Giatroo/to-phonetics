@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { tokenise } from '../src/core/tokenise.ts'
-import { highlightFor, pickVoice, resultStarts, splitSentences, voiceRank, voicesFor, type VoiceInfo } from '../src/core/reading.ts'
+import { estimateTiming, pickVoice, resultStarts, splitSentences, spokenWord, voiceRank, voicesFor, type VoiceInfo } from '../src/core/reading.ts'
 
 const voice = (name: string, lang: string, localService = true): VoiceInfo => ({ name, lang, localService, voiceURI: name })
 
@@ -76,7 +76,7 @@ describe('highlight', () => {
   })
 
   it('maps a spoken offset to the word containing it', () => {
-    const wordAt = (offset: number) => results[highlightFor(results, { sentence: { start: 0, end: 10 }, word: offset }).word]?.text
+    const wordAt = (offset: number) => results[spokenWord(results, offset)]?.text
     expect(wordAt(0)).toBe('I')
     expect(wordAt(2)).toBe('read')
     expect(wordAt(4)).toBe('read')
@@ -87,13 +87,33 @@ describe('highlight', () => {
     expect(wordAt(99)).toBeUndefined()
   })
 
-  it('falls back to the whole sentence when the voice reports no words', () => {
-    const h = highlightFor(results, { sentence: { start: 11, end: 24 }, word: null })
-    expect(h.word).toBe(-1)
-    expect([...h.sentence].map((i) => results[i].text)).toEqual(['Then', 'we', 'left'])
+  it('highlights nothing when not reading', () => {
+    expect(spokenWord(results, null)).toBe(-1)
+  })
+})
+
+describe('estimated word timing', () => {
+  const at = (sentence: string) => estimateTiming(sentence).words.map((w) => w.at)
+
+  it('gives every word its offset, skipping punctuation on its own', () => {
+    const sentence = 'Well, “yes” – it’s 7.'
+    expect(estimateTiming(sentence).words.map((w) => sentence.slice(w.start, w.start + 2))).toEqual(['We', 'ye', 'it', '7.'])
   })
 
-  it('highlights nothing when not reading', () => {
-    expect(highlightFor(results, null)).toEqual({ word: -1, sentence: new Set() })
+  it('moves forward, with longer words taking longer', () => {
+    const [a, b, c] = at('I extraordinarily agree')
+    expect(a).toBe(0)
+    expect(c - b).toBeGreaterThan(b - a)
+  })
+
+  it('pauses at commas', () => {
+    expect(at('Yes, we')[1]).toBeGreaterThan(at('Yes we')[1])
+  })
+
+  it('is near a normal speaking speed', () => {
+    const sentence = 'The quick brown fox jumps over the lazy dog and then it runs back home again'
+    const wordsPerMinute = 16 / (estimateTiming(sentence).total / 60_000)
+    expect(wordsPerMinute).toBeGreaterThan(140)
+    expect(wordsPerMinute).toBeLessThan(200)
   })
 })
