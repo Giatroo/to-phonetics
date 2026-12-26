@@ -65,10 +65,36 @@ export function splitSentences(text: string): Sentence[] {
   return sentences
 }
 
-/** Where reading has got to, as offsets in the text. word is null until the voice reports words (some never do). */
-export interface SpeechProgress {
-  sentence: { start: number; end: number }
-  word: number | null
+export interface TimedWord {
+  /** Offset of the word in the sentence. */
+  start: number
+  /** Estimated time from the start of the sentence, in ms at normal speed. */
+  at: number
+}
+
+const WORD_MS = 60
+const LETTER_MS = 65
+// Digits are read as whole words ("7" is "seven").
+const DIGIT_MS = 300
+const PAUSE_MS = 250
+
+/**
+ * Estimate when each word of a sentence is said, for voices that don't report
+ * it (Chrome's Google voices): longer words take longer, and commas pause.
+ */
+export function estimateTiming(sentence: string): { words: TimedWord[]; total: number } {
+  const words: TimedWord[] = []
+  let total = 0
+  for (const { 0: chunk, index } of sentence.matchAll(/\S+/g)) {
+    const letters = chunk.match(/\p{L}/gu)?.length ?? 0
+    const digits = chunk.match(/\p{N}/gu)?.length ?? 0
+    if (letters + digits > 0) {
+      words.push({ start: index + chunk.search(/[\p{L}\p{N}]/u), at: total })
+      total += WORD_MS + letters * LETTER_MS + digits * DIGIT_MS
+    }
+    if (/[,;:)\u2013\u2014]$|^-+$/.test(chunk)) total += PAUSE_MS
+  }
+  return { words, total }
 }
 
 /** Offset of each result in the text it was transcribed from (results keep every character). */
@@ -81,28 +107,10 @@ export function resultStarts(results: readonly Pick<Result, 'text'>[]): number[]
   })
 }
 
-export interface Highlight {
-  /** Index of the result being spoken, or -1. */
-  word: number
-  /** Indexes of the words in the sentence being spoken, when the voice reports no words. */
-  sentence: Set<number>
-}
-
-/** Which results to highlight for the reading progress. */
-export function highlightFor(results: readonly Pick<Result, 'kind' | 'text'>[], progress: SpeechProgress | null): Highlight {
-  const none: Highlight = { word: -1, sentence: new Set() }
-  if (!progress) return none
+/** Index of the word being spoken at an offset in the text, or -1. */
+export function spokenWord(results: readonly Pick<Result, 'kind' | 'text'>[], offset: number | null): number {
+  if (offset === null) return -1
   const starts = resultStarts(results)
-  if (progress.word !== null) {
-    const at = progress.word
-    // The word containing the offset, else the first word after it (boundaries can land on a space).
-    const word = results.findIndex((r, i) => r.kind === 'word' && starts[i] + r.text.length > at)
-    return { word, sentence: new Set() }
-  }
-  const { start, end } = progress.sentence
-  const sentence = new Set<number>()
-  results.forEach((r, i) => {
-    if (r.kind === 'word' && starts[i] < end && starts[i] + r.text.length > start) sentence.add(i)
-  })
-  return { word: -1, sentence }
+  // The word containing the offset, else the first word after it (boundaries can land on a space).
+  return results.findIndex((r, i) => r.kind === 'word' && starts[i] + r.text.length > offset)
 }
