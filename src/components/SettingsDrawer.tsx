@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PhoneticOptions } from '../core/transcribe.ts'
 import { DEFAULT_SETTINGS, type Settings } from '../settings.ts'
-import { speechSupported } from '../speech.ts'
 import { AccentToggle } from './AccentToggle.tsx'
 import { ConfirmDialog } from './ConfirmDialog.tsx'
 import { SettingsSection } from './SettingsSection.tsx'
@@ -83,7 +82,7 @@ export function SettingsDrawer({ settings, onChange, onClose }: Props) {
 
         {section('reading-speed', 'Reading speed', <SpeedSlider rate={settings.rate} onChange={(rate) => onChange({ rate })} />)}
 
-        {speechSupported() && section('voice', 'Voice', <VoiceSetting settings={settings} onChange={onChange} />)}
+        {section('voice', 'Voice', <VoiceSetting settings={settings} onChange={onChange} />)}
 
         {section('theme', 'Theme', <ThemePicker value={settings.theme} onChange={(theme) => onChange({ theme })} />)}
 

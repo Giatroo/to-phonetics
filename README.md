@@ -6,7 +6,7 @@ no server, no API keys, works offline once loaded.
 
 Features: British/American switch, words with several pronunciations you can
 pick from, computer guesses for words not in the dictionary (eSpeak NG, loaded
-only when needed), read aloud with the browser's voices, copy IPA, six colour
+only when needed), read aloud with the browser's voices or Google's, copy IPA, six colour
 themes, English words above the IPA, and switchable connected speech (linking
 and intrusive r, weak forms, linking marks, flapping). Settings are kept in the
 browser.
@@ -42,6 +42,20 @@ words have none, and secondary stress is shown only before the primary.
 Words missing from every list are sent to [eSpeak NG](https://github.com/espeak-ng/espeak-ng)
 (via the `espeak-ng` WebAssembly package, GPL-3.0) and shown as a dashed guess.
 The engine is about 18 MB and is downloaded the first time it is needed.
+
+## Google voices
+
+Reading aloud uses the browser's voices unless you add your own Google API key
+in Settings, under Voice. The app then offers two Chirp 3 HD voices, Erinome
+(female) and Algenib (male), which say the IPA on screen. The key is kept in
+that browser's local storage and sent only to Google. To make one:
+
+1. In a Google Cloud project with billing, enable the Cloud Text-to-Speech API.
+2. Under APIs & Services, Credentials, create an API key. Restrict it to the
+   Cloud Text-to-Speech API, and to the website `https://giatroo.github.io/*`.
+
+Sentences already read are kept until the page closes, so replaying them makes
+no new request.
 
 ## Licence
 

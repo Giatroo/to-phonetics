@@ -9,6 +9,9 @@ import { AccentToggle } from './components/AccentToggle.tsx'
 import { transcribe, type Accent, type Result } from './core/transcribe.ts'
 import { useCommonWords, useDictionary } from './dictionary.ts'
 import { guessPronunciations } from './fallback/espeak.ts'
+import { pickGoogleVoice } from './core/google.ts'
+import { useGoogleKey } from './google-key.ts'
+import { speakGoogle, stopGoogle } from './google-speech.ts'
 import { useSettings } from './settings.ts'
 import { formatKey, stepRate, withKey } from './shortcuts.ts'
 import { speak, speechSupported, stopSpeaking } from './speech.ts'
@@ -48,7 +51,17 @@ export default function App() {
 
   useEffect(() => applyTheme(settings.theme), [settings.theme])
   useEffect(() => applyFonts(settings.fonts), [settings.fonts])
-  useEffect(() => stopSpeaking, [])
+  useEffect(
+    () => () => {
+      stopSpeaking()
+      stopGoogle()
+    },
+    [],
+  )
+  const googleKey = useGoogleKey()
+  const canSpeak = speechSupported() || googleKey !== ''
+  /** Why reading aloud stopped or changed voice. */
+  const [voiceNote, setVoiceNote] = useState('')
 
   const results = useMemo(
     () =>
@@ -88,6 +101,7 @@ export default function App() {
 
   const stop = () => {
     stopSpeaking()
+    stopGoogle()
     setSpeaking(false)
     setSpokenAt(null)
   }
@@ -96,6 +110,28 @@ export default function App() {
     if (speaking) return stop()
     if (dictionary.status !== 'ready') return
     setSpeaking(true)
+    setVoiceNote('')
+    const google = googleKey ? pickGoogleVoice(settings.voice[settings.accent]) : undefined
+    if (!google) return speakWithBrowser()
+    speakGoogle(text, results, {
+      key: googleKey,
+      voice: google,
+      accent: settings.accent,
+      rate: settings.rate,
+      onWord: setSpokenAt,
+      onEnd: stop,
+      onError: (message, started) => {
+        // Nothing read yet: the browser's voice can take over (it also works offline).
+        const takeOver = !started && speechSupported()
+        setVoiceNote(takeOver ? `${message} Using a browser voice.` : message)
+        if (takeOver) speakWithBrowser()
+        else stop()
+      },
+    })
+  }
+
+  const speakWithBrowser = () => {
+    if (dictionary.status !== 'ready') return
     // Respelt where needed so the voice says what the transcription shows; offsets map back to the typed text.
     const spoken = spokenText(results, dictionary.dict, settings.choices[settings.accent], commonWords)
     const back = (i: number) => spoken.toOriginal[Math.min(i, spoken.toOriginal.length - 1)]
@@ -150,7 +186,7 @@ export default function App() {
           toggleSettings: () => setSettingsOpen((o) => !o),
           toggleAccent: () => update({ accent: settings.accent === 'uk' ? 'us' : 'uk' }),
           playStop: () => {
-            if (speechSupported() && text.trim()) togglePlay()
+            if (canSpeak && text.trim()) togglePlay()
           },
           focusInput: () => {
             setSettingsOpen(false)
@@ -229,15 +265,16 @@ export default function App() {
           {dictionary.status === 'loading' && <p className="status">Loading dictionary…</p>}
           {dictionary.status === 'error' && <p className="status" role="alert">{dictionary.message}</p>}
           <footer className="panel-foot panel-foot-end">
+            {voiceNote && <span className="voice-note" role="status">{voiceNote}</span>}
             {copied && <span role="status">Copied</span>}
-            {speechSupported() && (
+            {canSpeak && (
               <SpeedSlider
                 rate={settings.rate}
                 onChange={(rate) => update({ rate })}
                 title={`Reading speed (${[keys.speedDown, keys.speedUp].filter(Boolean).map(formatKey).join(' / ') || 'no keys'})`}
               />
             )}
-            {speechSupported() && (
+            {canSpeak && (
               <button type="button" className="icon-button" aria-label={speaking ? 'Stop' : 'Play'} title={withKey(speaking ? 'Stop' : 'Play', keys.playStop)} onClick={togglePlay} disabled={!text.trim()}>
                 {speaking ? <StopIcon /> : <PlayIcon />}
               </button>

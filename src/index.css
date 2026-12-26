@@ -102,6 +102,12 @@ button:disabled { cursor: default; opacity: 0.45; }
 .drawer h3 { margin: 0 0 6px; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .voice-select { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: inherit; font: inherit; font-size: 14px; }
 .setting-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.voice-note { flex: 1; padding-left: 8px; }
+.google-key { margin-top: 14px; }
+.google-key label { display: block; margin-bottom: 6px; font-size: 14px; }
+.google-key-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+.google-key-row p { margin: 0; }
+.google-key input { flex: 1; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: inherit; font: inherit; font-size: 14px; }
 
 .select { position: relative; }
 .select select { appearance: none; width: 100%; min-height: 44px; padding: 0 40px 0 12px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
