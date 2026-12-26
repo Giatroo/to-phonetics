@@ -10,6 +10,7 @@ export type ActionId =
   | 'focusInput'
   | 'blur'
   | 'copyIpa'
+  | 'sendToShadowing'
   | 'clearText'
   | 'toggleEnglishAbove'
   | 'speedUp'
@@ -23,6 +24,7 @@ export const ACTIONS: readonly { id: ActionId; label: string }[] = [
   { id: 'focusInput', label: 'Type in the text box' },
   { id: 'blur', label: 'Leave the text box or close' },
   { id: 'copyIpa', label: 'Copy IPA' },
+  { id: 'sendToShadowing', label: 'Send to Shadowing' },
   { id: 'clearText', label: 'Clear text' },
   { id: 'toggleEnglishAbove', label: 'English words above IPA' },
   { id: 'speedUp', label: 'Read faster' },
@@ -40,6 +42,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   focusInput: 'i',
   blur: 'Escape',
   copyIpa: 'c',
+  sendToShadowing: 's',
   clearText: 'Delete',
   toggleEnglishAbove: 'e',
   speedUp: '+',

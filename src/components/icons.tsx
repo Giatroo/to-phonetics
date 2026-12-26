@@ -34,6 +34,12 @@ export const CopyIcon = () => (
   </svg>
 )
 
+export const OpenIcon = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" {...stroke} aria-hidden="true">
+    <path d="M7 17L17 7M8 7h9v9" />
+  </svg>
+)
+
 export const CheckIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" {...stroke} aria-hidden="true">
     <path d="M5 12l5 5L20 7" />
