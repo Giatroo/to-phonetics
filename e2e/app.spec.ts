@@ -261,3 +261,18 @@ test('theme picker shows colour previews and works from the keyboard', async ({ 
   // The phone's system bars follow the theme.
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#282A36')
 })
+
+test('settings keep a link to the projects homepage in view at the bottom', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Settings' }).click()
+  const drawer = page.getByRole('dialog', { name: 'Settings' })
+  await drawer.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+  const home = drawer.getByRole('link', { name: 'All projects' })
+  await expect(home).toHaveAttribute('href', 'https://giatroo.github.io/')
+  const gap = () => home.evaluate((el) => Math.round(window.innerHeight - el.getBoundingClientRect().bottom))
+  expect(await gap()).toBe(0)
+  await drawer.evaluate((el) => el.scrollTo(0, el.scrollHeight))
+  expect(await gap()).toBe(0)
+  await expect(drawer.getByRole('button', { name: 'Reset all settings' })).toBeInViewport({ ratio: 1 })
+})

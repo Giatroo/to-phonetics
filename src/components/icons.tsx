@@ -15,6 +15,12 @@ export const CloseIcon = () => (
   </svg>
 )
 
+export const HomeIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" {...stroke} aria-hidden="true">
+    <path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6" />
+  </svg>
+)
+
 export const PlayIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M7 4v16l13-8z" />
