@@ -194,6 +194,19 @@ test('settings drawer slides out before unmounting and returns focus', async ({ 
   await expect(settings).toBeFocused()
 })
 
+test('copies the English text or the IPA', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
+  const copyEnglish = page.getByRole('button', { name: 'Copy English' })
+  await expect(copyEnglish).toBeDisabled()
+  await page.getByLabel('English', { exact: true }).fill('Far away.\nToday?')
+  await copyEnglish.click()
+  await expect(page.getByRole('status')).toHaveText('Copied')
+  expect(await clipboard()).toBe('Far away.\nToday?')
+  await page.getByRole('button', { name: 'Copy IPA' }).click()
+  await expect.poll(clipboard).toContain('əˈweɪ')
+})
+
 test('clearing the text can be undone', async ({ page }) => {
   await page.goto('/')
   const box = page.getByLabel('English', { exact: true })

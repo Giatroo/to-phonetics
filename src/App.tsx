@@ -41,7 +41,9 @@ export default function App() {
   const [speaking, setSpeaking] = useState(false)
   /** Offset in the text of the word being read aloud. */
   const [spokenAt, setSpokenAt] = useState<number | null>(null)
-  const [copied, setCopied] = useState(false)
+  /** Which box was just copied, to say so beside its button. */
+  const [copied, setCopied] = useState<'english' | 'ipa' | null>(null)
+  const copiedTimer = useRef<number | undefined>(undefined)
   const [helpOpen, setHelpOpen] = useState(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
   const dictionary = useDictionary(settings.accent)
@@ -169,10 +171,11 @@ export default function App() {
     textRef.current?.focus()
   }
 
-  const copy = async () => {
-    await navigator.clipboard.writeText(toPlainIpa(results))
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
+  const copy = async (box: 'english' | 'ipa') => {
+    await navigator.clipboard.writeText(box === 'ipa' ? toPlainIpa(results) : text)
+    setCopied(box)
+    window.clearTimeout(copiedTimer.current)
+    copiedTimer.current = window.setTimeout(() => setCopied(null), 1500)
   }
 
   const showHelp = () => {
@@ -198,7 +201,7 @@ export default function App() {
             setSettingsOpen(false)
           },
           copyIpa: () => {
-            if (results.length) copy().catch((error: unknown) => console.warn('Could not copy IPA', error))
+            if (results.length) copy('ipa').catch((error: unknown) => console.warn('Could not copy IPA', error))
           },
           sendToShadowing: () => {
             if (!text.trim()) return
@@ -254,6 +257,8 @@ export default function App() {
                 Text cleared.{' '}
                 <button type="button" className="text-link" onClick={undoClear}>Undo</button>
               </span>
+            ) : copied === 'english' ? (
+              <span role="status">Copied</span>
             ) : (
               <span>{text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}</span>
             )}
@@ -272,6 +277,9 @@ export default function App() {
                 <OpenIcon />
               </a>
             )}
+            <button type="button" className="icon-button" aria-label="Copy English" title="Copy English" onClick={() => copy('english')} disabled={!text}>
+              <CopyIcon />
+            </button>
             <button type="button" className="icon-button" aria-label="Clear text" title={withKey('Clear text', keys.clearText)} onClick={clearText} disabled={!text}>
               <CloseIcon />
             </button>
@@ -287,7 +295,7 @@ export default function App() {
           {dictionary.status === 'error' && <p className="status" role="alert">{dictionary.message}</p>}
           <footer className="panel-foot panel-foot-end">
             {voiceNote && <span className="voice-note" role="status">{voiceNote}</span>}
-            {copied && <span role="status">Copied</span>}
+            {copied === 'ipa' && <span role="status">Copied</span>}
             {canSpeak && (
               <SpeedSlider
                 rate={settings.rate}
@@ -300,7 +308,7 @@ export default function App() {
                 {speaking ? <StopIcon /> : <PlayIcon />}
               </button>
             )}
-            <button type="button" className="icon-button" aria-label="Copy IPA" title={withKey('Copy IPA', keys.copyIpa)} onClick={copy} disabled={!results.length}>
+            <button type="button" className="icon-button" aria-label="Copy IPA" title={withKey('Copy IPA', keys.copyIpa)} onClick={() => copy('ipa')} disabled={!results.length}>
               <CopyIcon />
             </button>
           </footer>
