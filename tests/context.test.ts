@@ -142,6 +142,16 @@ describe.skipIf(!built)('sentence context', () => {
     expect(wordIn('I object', 'uk', 'object', 0, false).ipa).toBe('əbˈdʒekt')
   })
 
+  it('goes by the clause when the sentence has two tenses', () => {
+    const reads = (text: string, accent: Accent) => [0, 1].map((n) => wordIn(text, accent, 'read', n).ipa)
+    const pastFirst = 'I read it yesterday, and I will read it again tomorrow.'
+    expect(reads(pastFirst, 'uk')).toEqual(['red', 'riːd'])
+    expect(reads(pastFirst, 'us')).toEqual(['rɛd', 'rid'])
+    const presentFirst = 'I read the news every day, but yesterday I read a book.'
+    expect(reads(presentFirst, 'uk')).toEqual(['riːd', 'red'])
+    expect(reads(presentFirst, 'us')).toEqual(['rid', 'rɛd'])
+  })
+
   it('reads each sentence separately', () => {
     const results = transcribe('I read it yesterday. I will read it.', DICTS.us, 'us', undefined, {}, {}, { tagger: tag })
     const reads = results.filter((r): r is WordResult => r.kind === 'word' && r.key === 'read')
