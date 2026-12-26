@@ -140,7 +140,8 @@ export function ThemePicker({ value, onChange }: Props) {
                   role="option"
                   aria-selected={t.id === current.id}
                   className={`theme-option${t.id === active ? ' is-active' : ''}`}
-                  onMouseEnter={() => setActive(t.id)}
+                  // Only a real move: the list opening or scrolling under a resting mouse must not undo a key press.
+                  onMouseMove={(e) => (e.movementX || e.movementY) && setActive(t.id)}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => choose(t.id)}
                 >

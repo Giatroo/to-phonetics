@@ -97,6 +97,22 @@ export function estimateTiming(sentence: string): { words: TimedWord[]; total: n
   return { words, total }
 }
 
+/** The results that make up each sentence of the text, with the offset where the sentence starts. */
+export function sentenceResults<R extends Pick<Result, 'kind' | 'text' | 'ipa'>>(text: string, results: readonly R[]): { start: number; text: string; results: R[] }[] {
+  const starts = resultStarts(results)
+  return splitSentences(text).map((sentence) => {
+    const end = sentence.start + sentence.text.length
+    const inside: R[] = []
+    results.forEach((r, i) => {
+      const from = Math.max(starts[i], sentence.start)
+      const to = Math.min(starts[i] + r.text.length, end)
+      // Gaps can reach over the sentence's edges (". "): keep the part inside.
+      if (from < to) inside.push(r.kind === 'gap' ? { ...r, text: r.text.slice(from - starts[i], to - starts[i]) } : r)
+    })
+    return { start: sentence.start, text: sentence.text, results: inside }
+  })
+}
+
 /** Offset of each result in the text it was transcribed from (results keep every character). */
 export function resultStarts(results: readonly Pick<Result, 'text'>[]): number[] {
   let offset = 0
