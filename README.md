@@ -6,8 +6,8 @@ no server, no API keys, works offline once loaded.
 
 Features: British/American switch, words with several pronunciations you can
 pick from, computer guesses for words not in the dictionary (eSpeak NG, loaded
-only when needed), read aloud with the browser's voices or Google's, copy IPA,
-a link that opens your text in [Shadowing](https://github.com/Giatroo/shadowing)
+only when needed), read aloud with the browser's voices or Google's, copy the
+English or the IPA, a link that opens your text in [Shadowing](https://github.com/Giatroo/shadowing)
 to practise it aloud, six colour themes, English words above the IPA, and switchable connected speech (linking
 and intrusive r, weak forms, linking marks, flapping). Settings are kept in the
 browser.

@@ -34,5 +34,6 @@ test('fits a small phone and stays accessible', async ({ page }) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   await page.getByLabel('English', { exact: true }).fill('a'.repeat(5000))
   await expect(page.getByRole('link', { name: 'Send to Shadowing' })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('button', { name: 'Clear text' })).toBeInViewport({ ratio: 1 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
 })
