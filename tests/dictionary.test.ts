@@ -53,6 +53,10 @@ const GOLDEN: [word: string, uk: string, us: string][] = [
   ['aches', 'eɪks', 'eɪks'],
   ['beer', 'bɪə', 'bɪr'],
   ['pedantry', 'ˈpedəntri', 'ˈpɛdəntri'],
+  // Britfone's mistakes, taken from Misaki instead.
+  ['soot', 'sʊt', 'sʊt'],
+  ['sieve', 'sɪv', 'sɪv'],
+  ['version', 'ˈvɜːʃən', 'ˈvɝʒən'],
 ]
 
 // Words that must keep more than one pronunciation.

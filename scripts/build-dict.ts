@@ -13,6 +13,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { renderIpa, type Phoneme } from '../src/core/phonemes.ts'
 import { arpabetToPhonemes } from './lib/arpabet.ts'
+import { BRITFONE_ERRORS } from './lib/britfone-errors.ts'
 import { CMUDICT_ERRORS } from './lib/cmudict-errors.ts'
 import { parseMisakiUk, parseMisakiUs, readMisaki } from './lib/misaki.ts'
 import { parseUkIpa } from '../src/core/ipa-uk.ts'
@@ -174,7 +175,8 @@ async function main(): Promise<void> {
   const usGold = parseMisaki(await source('usGold', fresh), errors, parseUs)
   const usSilver = parseMisaki(await source('usSilver', fresh), errors, parseUs)
 
-  const checkedUk = merge(britfone, ukGold, ukSilver)
+  const rightBritfone: Dict = new Map([...britfone].filter(([word]) => !BRITFONE_ERRORS.has(word)))
+  const checkedUk = merge(rightBritfone, ukGold, ukSilver)
   const uk = merge(checkedUk, withoutPlurals(ipaDict, checkedUk))
   const corrections: Dict = new Map([...usGold].filter(([word]) => CMUDICT_ERRORS.has(word)))
   const us = merge(corrections, cmudict, usGold, usSilver)
