@@ -4,7 +4,7 @@ import { Output } from './components/Output.tsx'
 import { SettingsDrawer } from './components/SettingsDrawer.tsx'
 import { SpeedSlider } from './components/SpeedSlider.tsx'
 import { ShortcutHelp } from './components/ShortcutHelp.tsx'
-import { CopyIcon, CloseIcon, PlayIcon, SettingsIcon, StopIcon } from './components/icons.tsx'
+import { CopyIcon, CloseIcon, OpenIcon, PlayIcon, SettingsIcon, StopIcon } from './components/icons.tsx'
 import { AccentToggle } from './components/AccentToggle.tsx'
 import { transcribe, type Accent, type Result } from './core/transcribe.ts'
 import { useCommonWords, useDictionary } from './dictionary.ts'
@@ -13,6 +13,7 @@ import { pickGoogleVoice } from './core/google.ts'
 import { useGoogleKey } from './google-key.ts'
 import { speakGoogle, stopGoogle } from './google-speech.ts'
 import { useSettings } from './settings.ts'
+import { shadowingLink } from './shadowing.ts'
 import { formatKey, stepRate, withKey } from './shortcuts.ts'
 import { speak, speechSupported, stopSpeaking } from './speech.ts'
 import { useTagger } from './tagger.ts'
@@ -199,6 +200,11 @@ export default function App() {
           copyIpa: () => {
             if (results.length) copy().catch((error: unknown) => console.warn('Could not copy IPA', error))
           },
+          sendToShadowing: () => {
+            if (!text.trim()) return
+            if (speaking) stop()
+            window.open(shadowingLink(text), '_blank', 'noopener')
+          },
           clearText,
           toggleEnglishAbove: () => update({ showEnglish: !settings.showEnglish }),
           speedUp: () => update({ rate: stepRate(settings.rate, 1) }),
@@ -250,6 +256,21 @@ export default function App() {
               </span>
             ) : (
               <span>{text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}</span>
+            )}
+            {text.trim() && (
+              <a
+                className="send-link"
+                href={shadowingLink(text)}
+                target="_blank"
+                rel="noopener"
+                title={withKey('Practise this text aloud in Shadowing, in a new tab', keys.sendToShadowing)}
+                onClick={() => {
+                  if (speaking) stop()
+                }}
+              >
+                Send to Shadowing
+                <OpenIcon />
+              </a>
             )}
             <button type="button" className="icon-button" aria-label="Clear text" title={withKey('Clear text', keys.clearText)} onClick={clearText} disabled={!text}>
               <CloseIcon />
